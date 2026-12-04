@@ -1,109 +1,277 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" class="smooth">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FlowLogic</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f7a6c'/%3E%3Cpath d='M9 10h7a3 3 0 0 1 3 3v6a3 3 0 0 0 3 3h1' stroke='%23fff' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='9' cy='10' r='2.6' fill='%23fff'/%3E%3Ccircle cx='23' cy='22' r='2.6' fill='%23fff'/%3E%3C/svg%3E">
-<style>
-  :root {
-    --bg: #f6f7f5; --card: #ffffff; --fg: #1c2321; --muted: #5a6561;
-    --line: #e0e5e2; --accent: #0f7a6c; --accent-soft: #e3f2ef;
-    --todo-bg: #fff1a8; --todo-fg: #4d3f00;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #111514; --card: #181e1c; --fg: #e5ebe8; --muted: #9aa7a2;
-      --line: #29312e; --accent: #4fd1b8; --accent-soft: #1d2f2b;
-      --todo-bg: #4a3e00; --todo-fg: #ffe47a;
-    }
-  }
-  * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body {
-    margin: 0; background: var(--bg); color: var(--fg);
-    font: 17px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  }
-  a { color: var(--accent); text-underline-offset: 2px; }
-  header.site {
-    border-bottom: 1px solid var(--line); background: var(--card);
-  }
-  .bar {
-    max-width: 46rem; margin: 0 auto; padding: 14px 20px;
-    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
-  }
-  .brand { display: flex; align-items: center; gap: 10px; color: var(--fg); text-decoration: none; font-weight: 700; letter-spacing: -0.01em; }
-  .brand svg { width: 28px; height: 28px; flex: none; }
-  nav.site a { color: var(--muted); text-decoration: none; margin-left: 18px; font-size: 15px; }
-  nav.site a:first-child { margin-left: 0; }
-  nav.site a[aria-current="page"] { color: var(--fg); font-weight: 600; }
-  nav.site a:hover { color: var(--accent); }
-  main { max-width: 46rem; margin: 0 auto; padding: 40px 20px 64px; }
-  h1 { font-size: 2rem; line-height: 1.2; letter-spacing: -0.02em; margin: 0 0 6px; hyphens: auto; overflow-wrap: break-word; }
-  main { overflow-wrap: break-word; }
-  .meta { color: var(--muted); margin: 0 0 28px; font-size: 15px; }
-  h2 { font-size: 1.2rem; margin: 40px 0 10px; letter-spacing: -0.01em; }
-  h3 { font-size: 1rem; margin: 22px 0 4px; }
-  p, ul { margin: 0 0 14px; }
-  ul { padding-left: 1.2em; }
-  li { margin-bottom: 6px; }
-  .summary {
-    background: var(--accent-soft); border-left: 4px solid var(--accent);
-    padding: 16px 18px; border-radius: 8px; margin-bottom: 8px;
-  }
-  .summary p { margin: 0; }
-  address { font-style: normal; }
-  .todo {
-    background: var(--todo-bg); color: var(--todo-fg);
-    padding: 0 4px; border-radius: 4px; font-weight: 600;
-  }
-  .button { display:inline-block; background:var(--accent); color:#fff; text-decoration:none; padding:10px 18px; border-radius:10px; font-weight:600; }
-  .button.soon { background:var(--accent-soft); color:var(--accent); }
-  footer.site { border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
-  footer.site .bar { padding-top: 18px; padding-bottom: 28px; }
-  footer.site a { color: var(--muted); margin-left: 16px; }
-  footer.site a:first-child { margin-left: 0; }
-</style>
+<title>FlowLogic – Das Logik-Puzzle mit Workflows</title>
+<meta name="description" content="FlowLogic ist ein Logik-Puzzle für Android: Bau Workflows aus Bedingungen, Schleifen und Zählern und sortier das Büro von Roboter Flo. 70 Rätsel in 6 Welten, von Project Poppy Games.">
+<meta name="theme-color" content="#0c1320">
+<link rel="canonical" href="https://coglabstudio.github.io/flowlogic/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:site_name" content="FlowLogic">
+<meta property="og:title" content="FlowLogic – Das Logik-Puzzle mit Workflows">
+<meta property="og:description" content="Bau Workflows aus Bedingungen, Schleifen und Zählern und sortier das Büro von Roboter Flo. Ein Logik-Puzzle für Android von Project Poppy Games.">
+<meta property="og:url" content="https://coglabstudio.github.io/flowlogic/">
+<meta property="og:image" content="https://coglabstudio.github.io/flowlogic/img/og-flowlogic.jpg">
+<meta property="og:image:width" content="1024">
+<meta property="og:image:height" content="500">
+<meta property="og:image:alt" content="Schriftzug FlowLogic, daneben winkt Roboter Flo zwischen bunten Post-Steinen">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preload" href="fonts/sora-0.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
 </head>
-<body>
+<!--
+  Phase der Seite:
+  data-phase="test"  bis zum Store-Start: Knöpfe „Tester werden“ und „Bald bei Google Play“
+  data-phase="live"  ab dem Store-Start: Knopf „Bei Google Play laden“
+-->
+<body data-phase="test">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></g></symbol>
+    <symbol id="i-rechnung" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h3"/></g></symbol>
+    <symbol id="i-paket" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/></g></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.5 2 4.5 13.5h6.5L10 22l9.5-12H13z" fill="currentColor"/></symbol>
+    <symbol id="i-branch" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-7"/><path d="M12 14 6 7.5V4"/><path d="M12 14l6-6.5V4"/></g></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 4.8v14.4a1 1 0 0 0 1.5.86l11.5-7.2a1 1 0 0 0 0-1.72L9.5 3.94A1 1 0 0 0 8 4.8z" fill="currentColor"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></g></symbol>
+    <symbol id="i-loop" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="m9 15 2 2 4-4"/></g></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/></g></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.6-.9 1.6-1.6 0-1.2-1-1.5-1-2.6 0-1 .8-1.6 1.9-1.6h2.1A4.4 4.4 0 0 0 21 10.8C21 6.5 17 3 12 3z"/></g><circle cx="7.5" cy="11" r="1.4" fill="currentColor"/><circle cx="10.5" cy="7.2" r="1.4" fill="currentColor"/><circle cx="15" cy="7.4" r="1.4" fill="currentColor"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="m14.5 7.5 3 3"/></g></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.8 2.8 5.7 6.3.9-4.6 4.4 1.1 6.3L12 17.1l-5.6 3 1.1-6.3L2.9 9.4l6.3-.9z" fill="currentColor"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></g></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6l2 2.2h7.4A2.5 2.5 0 0 1 21 9.7v7.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="flo" viewBox="0 0 64 74"><path d="M32 11V4" stroke="#c3cede" stroke-width="2.5"/><circle class="antenna" cx="32" cy="4" r="3.4" fill="#ff6b4a"/><rect x="10" y="10" width="44" height="34" rx="12" fill="#e8eef7" stroke="#c3cede" stroke-width="2"/><rect x="15.5" y="15.5" width="33" height="23" rx="7" fill="#16233b"/><path d="M21 28q4-5 8 0M35 28q4-5 8 0" stroke="#5eead4" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M28 33q4 3 8 0" stroke="#5eead4" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M18 51q-8 2-9 10" stroke="#c3cede" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M46 51q9-3 10-12" stroke="#c3cede" stroke-width="4" stroke-linecap="round" fill="none"/><rect x="18" y="46" width="28" height="19" rx="7" fill="#e8eef7" stroke="#c3cede" stroke-width="2"/><circle cx="32" cy="55.5" r="3.2" fill="#22a06b"/><rect x="21" y="64" width="8" height="6" rx="2.5" fill="#c3cede"/><rect x="35" y="64" width="8" height="6" rx="2.5" fill="#c3cede"/></symbol>
+  </defs>
+</svg>
+
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+
 <header class="site">
   <div class="bar">
-    <a class="brand" href="index.html">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor" style="color:var(--accent)"/><path d="M9 10h7a3 3 0 0 1 3 3v6a3 3 0 0 0 3 3h1" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="9" cy="10" r="2.6" fill="#fff"/><circle cx="23" cy="22" r="2.6" fill="#fff"/></svg>
+    <a class="brand" href="index.html" aria-label="FlowLogic – Startseite">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="4" width="11" height="9" rx="3" fill="#7b61ff"/><rect x="19" y="4" width="11" height="9" rx="3" fill="#10a5a3"/><rect x="10.5" y="19" width="11" height="9" rx="3" fill="#ff6b4a"/><path d="M13 8.5h6M24.5 13v3.5H16v2.5" fill="none" stroke="#e9eef6" stroke-width="2"/></svg>
       FlowLogic
     </a>
-    <nav class="site">
-      <a href="index.html" aria-current="page">Start</a>
+    <nav class="site" aria-label="Hauptmenü">
+      <a class="nav-home" href="index.html" aria-current="page">Start</a>
       <a href="datenschutz.html">Datenschutz</a>
       <a href="impressum.html">Impressum</a>
+      <a class="nav-cta if-test" href="#tester">Tester werden</a>
+      <a class="nav-cta if-live" href="https://play.google.com/store/apps/details?id=de.projectpoppygames.flowlogic">Zu Google Play</a>
     </nav>
   </div>
 </header>
 
-<main>
-  <h1>FlowLogic</h1>
-  <p class="meta">Ein Logik-Puzzle für Android von Project Poppy Games</p>
+<main id="inhalt">
 
-  <div class="summary">
-    <p>In FlowLogic lernst du spielerisch Wenn-dann-Logik und entwickelst dabei technische Kompetenzen.</p>
+  <section class="hero" aria-labelledby="titel">
+    <div class="wrap">
+      <div class="hero-text">
+        <h1 class="app-name reveal" id="titel">
+          <span class="app-tile" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="2" y="4" width="11" height="9" rx="3" fill="#7b61ff"/><rect x="19" y="4" width="11" height="9" rx="3" fill="#10a5a3"/><rect x="10.5" y="19" width="11" height="9" rx="3" fill="#ff6b4a"/><path d="M13 8.5h6M24.5 13v3.5H16v2.5" fill="none" stroke="#5b7499" stroke-width="2"/></svg></span>
+          FlowLogic
+        </h1>
+        <p class="tagline reveal r2">Das Logik-Puzzle mit&nbsp;Workflows</p>
+        <p class="lead reveal r3">Im Büro von Roboter Flo stapelt sich die Post. Bau Workflows aus Bedingungen, Schleifen und Zählern und schau zu, wie jede Mail, jede Rechnung und jedes Paket im richtigen Ordner landet.</p>
+        <div class="cta-row reveal r4">
+          <a class="btn go if-test" href="#tester"><svg aria-hidden="true"><use href="#i-pencil"/></svg>Tester werden</a>
+          <span class="btn soon if-test"><svg aria-hidden="true"><use href="#i-clock"/></svg>Bald bei Google Play</span>
+          <a class="btn go if-live" href="https://play.google.com/store/apps/details?id=de.projectpoppygames.flowlogic"><svg aria-hidden="true"><use href="#i-download"/></svg>Bei Google Play laden</a>
+        </div>
+        <ul class="facts reveal r4">
+          <li>Kostenlos für Android</li>
+          <li>Auf Deutsch</li>
+          <li>Mit Werbung und optionalen Käufen</li>
+        </ul>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <svg class="paths" viewBox="0 0 540 450" preserveAspectRatio="none">
+          <path d="M124 148 C 170 96, 230 92, 278 128" stroke="rgba(255,255,255,.6)" stroke-width="4" stroke-dasharray="2 13" stroke-linecap="round" fill="none" vector-effect="non-scaling-stroke"/>
+          <path d="M140 300 C 190 350, 250 340, 282 296" stroke="rgba(255,255,255,.6)" stroke-width="4" stroke-dasharray="2 13" stroke-linecap="round" fill="none" vector-effect="non-scaling-stroke"/>
+        </svg>
+        <div class="stone paket rot bg float d2" style="left:28%;top:-2%;--s:9cqw;rotate:-8deg"><svg><use href="#i-paket"/></svg><b>9</b></div>
+        <div class="stone rechnung gruen bg float d3" style="left:84%;top:80%;--s:10cqw;rotate:12deg"><svg><use href="#i-rechnung"/></svg><b>4</b></div>
+        <div class="stone rot float" style="left:6%;top:24%;rotate:-8deg"><svg><use href="#i-mail"/></svg><b>3</b></div>
+        <div class="stone blau float d1" style="left:11%;top:56%;rotate:6deg"><svg><use href="#i-rechnung"/></svg><b>7</b></div>
+        <div class="stone gruen float d2" style="left:86%;top:1%;rotate:10deg"><svg><use href="#i-paket"/></svg><b>5</b></div>
+        <svg class="flo" viewBox="0 0 64 74"><use href="#flo"/></svg>
+      </div>
+    </div>
+  </section>
+
+  <div class="showcase">
+    <div class="wrap">
+      <figure class="frame">
+        <img src="img/workflow-1600.webp" srcset="img/workflow-800.webp 800w, img/workflow-1600.webp 1600w" sizes="(max-width: 1080px) calc(100vw - 40px), 1040px" width="1600" height="900" alt="Spielbrett im Level „Chefsache“: Die Post läuft durch einen Workflow aus Bedingungen und wird je nach Typ und Wert in die Ordner Chef, Buchhaltung und Archiv sortiert." fetchpriority="high">
+      </figure>
+      <ul class="stats" aria-label="FlowLogic in Zahlen">
+        <li><i style="background:#6a4fef"><svg aria-hidden="true"><use href="#i-grid"/></svg></i><span><b>70</b> Rätsel</span></li>
+        <li><i style="background:#0d8583"><svg aria-hidden="true"><use href="#i-star"/></svg></i><span><b>6</b> Welten</span></li>
+        <li><i style="background:var(--acc-deep)"><svg aria-hidden="true"><use href="#i-palette"/></svg></i><span><b>10</b> Themes</span></li>
+        <li><i style="background:var(--file)"><svg aria-hidden="true"><use href="#i-calendar"/></svg></i><span><b>Jeden Tag</b> ein neues Rätsel</span></li>
+      </ul>
+    </div>
   </div>
 
-  <p style="margin-top:22px">
-    <span class="button soon">Bald bei Google Play</span>
-  </p>
+  <section class="section dots" id="so-gehts" aria-labelledby="so-gehts-titel" style="margin-top:clamp(56px,8vw,96px)">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="tag cond">So funktioniert’s</span>
+        <h2 id="so-gehts-titel">Post rein, Workflow bauen, Testlauf</h2>
+        <p>Jedes Level ist ein kleiner Auftrag von Flo. Deine Aufgabe: einen Ablauf bauen, der die Post ganz von allein sortiert.</p>
+      </div>
+      <ol class="flow">
+        <li class="card">
+          <div class="top"><span class="tile" style="background:var(--trig)"><svg aria-hidden="true"><use href="#i-bolt"/></svg></span><span class="kind">Auslöser</span><span class="num">1</span></div>
+          <h3>Die Post kommt rein</h3>
+          <p>Mails, Rechnungen und Pakete landen im Korb. Jedes Teil hat eine Farbe und einen Wert.</p>
+        </li>
+        <li class="card">
+          <div class="top"><span class="tile" style="background:var(--cond)"><svg aria-hidden="true"><use href="#i-branch"/></svg></span><span class="kind">Bedingung</span><span class="num">2</span></div>
+          <h3>Du baust den Workflow</h3>
+          <p>Mit Bedingungen, Schleifen und Zählern legst du fest, wohin jedes Teil gehört.</p>
+        </li>
+        <li class="card">
+          <div class="top"><span class="tile" style="background:var(--file)"><svg aria-hidden="true"><use href="#i-folder"/></svg></span><span class="kind">Testlauf</span><span class="num">3</span></div>
+          <h3>Ab in die Ordner</h3>
+          <p>Starte den Testlauf und schau zu, ob alles richtig landet. Wer mit wenigen Bausteinen auskommt, holt drei Sterne.</p>
+        </li>
+      </ol>
+      <p class="audience"><strong>Für alle, die gern knobeln,</strong> und für alle, die wissen wollen, wie Automatisierung funktioniert. Nebenbei lernst du spielerisch Wenn-dann-Logik.</p>
+    </div>
+  </section>
 
-  <h2>Rechtliches &amp; Kontakt</h2>
-  <ul>
-    <li><a href="datenschutz.html">Datenschutzerklärung</a></li>
-    <li><a href="impressum.html">Impressum</a></li>
-    <li>Fragen, Feedback oder Fehler gefunden? Schreib an <a href="mailto:coglabstudio@gmail.com">coglabstudio@gmail.com</a>.</li>
-  </ul>
+  <section class="section" id="features" aria-labelledby="features-titel">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="tag trig">Das steckt drin</span>
+        <h2 id="features-titel">Viel zu tüfteln, viel zu entdecken</h2>
+        <p>Rätsel in sechs Welten, ein Büro zum Einrichten und ein Editor für deine eigenen Level.</p>
+      </div>
+      <ul class="features">
+        <li class="feature">
+          <figure><img src="img/levels-800.webp" srcset="img/levels-800.webp 800w, img/levels-1600.webp 1600w" sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 960px) 50vw, 400px" width="800" height="450" loading="lazy" decoding="async" alt="Levelauswahl mit Welten, Sternen und Levelnamen"></figure>
+          <div class="body"><h3><span class="tile" style="background:var(--trig)"><svg aria-hidden="true"><use href="#i-grid"/></svg></span>70 Rätsel in 6 Welten</h3><p>Vom Posteingang bis zur Warteschlange. Mit deinen Sternen öffnest du neue Welten.</p></div>
+        </li>
+        <li class="feature">
+          <figure><img src="img/baustein-800.webp" srcset="img/baustein-800.webp 800w, img/baustein-1600.webp 1600w" sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 960px) 50vw, 400px" width="800" height="450" loading="lazy" decoding="async" alt="Erklärkarte zum neuen Baustein Schleife mit kleinem Beispiel"></figure>
+          <div class="body"><h3><span class="tile" style="background:#d97706"><svg aria-hidden="true"><use href="#i-loop"/></svg></span>Jeder Baustein wird erklärt</h3><p>Bevor ein neuer Baustein drankommt, zeigt dir eine Karte an einem kleinen Beispiel, wie er funktioniert.</p></div>
+        </li>
+        <li class="feature">
+          <figure><img src="img/tagesraetsel-800.webp" srcset="img/tagesraetsel-800.webp 800w, img/tagesraetsel-1600.webp 1600w" sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 960px) 50vw, 400px" width="800" height="450" loading="lazy" decoding="async" alt="Auftrag des täglichen Rätsels: Blaue Rechnungen in die Buchhaltung und als Kopie ins Archiv"></figure>
+          <div class="body"><h3><span class="tile" style="background:var(--file)"><svg aria-hidden="true"><use href="#i-calendar"/></svg></span>Jeden Tag ein frisches Rätsel</h3><p>Dazu jede Woche eine Challenge, in der du deine eigene Bestleistung knackst.</p></div>
+        </li>
+        <li class="feature">
+          <figure><img src="img/buero-800.webp" srcset="img/buero-800.webp 800w, img/buero-1600.webp 1600w" sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 960px) 50vw, 400px" width="800" height="450" loading="lazy" decoding="async" alt="Eingerichtetes Büro mit Roboter Flo und Fortschritt zur nächsten Belohnung"></figure>
+          <div class="body"><h3><span class="tile" style="background:var(--acc-deep)"><svg aria-hidden="true"><use href="#i-home"/></svg></span>Richte Flos Büro ein</h3><p>Mit deinen Sternen öffnest du neue Bereiche: Pflanze, Regal, Aquarium, Sofa und mehr.</p></div>
+        </li>
+        <li class="feature">
+          <figure><img src="img/themes-800.webp" srcset="img/themes-800.webp 800w, img/themes-1600.webp 1600w" sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 960px) 50vw, 400px" width="800" height="450" loading="lazy" decoding="async" alt="Spielbrett im Theme Blaupause mit Workflow und Ordnern"></figure>
+          <div class="body"><h3><span class="tile" style="background:var(--act)"><svg aria-hidden="true"><use href="#i-palette"/></svg></span>10 Themes fürs Spielbrett</h3><p>Von Nachtschicht über Blaupause bis Neonstadt.</p></div>
+        </li>
+        <li class="feature">
+          <figure><img src="img/editor-800.webp" srcset="img/editor-800.webp 800w, img/editor-1600.webp 1600w" sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 960px) 50vw, 400px" width="800" height="450" loading="lazy" decoding="async" alt="Level-Editor mit Auftrag, Ordnern und Bausteinen"></figure>
+          <div class="body"><h3><span class="tile" style="background:#db2777"><svg aria-hidden="true"><use href="#i-pencil"/></svg></span>Bau eigene Rätsel</h3><p>Im Level-Editor erstellst du eigene Level und teilst sie per Code mit anderen.</p></div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section dots if-test" id="tester" aria-labelledby="tester-titel">
+    <div class="wrap">
+      <div class="callout">
+        <svg class="flo" viewBox="0 0 64 74" aria-hidden="true"><use href="#flo"/></svg>
+        <div>
+          <span class="tag">Geschlossener Test</span>
+          <h2 id="tester-titel">Tester gesucht!</h2>
+          <p>Bevor FlowLogic in den Play Store kommt, läuft ein geschlossener Test. Du hast ein Android-Handy und Lust, 14&nbsp;Tage mitzuknobeln? Dann melde dich über das kurze Formular an. Dein Name und die E-Mail-Adresse, mit der du im Play Store angemeldet bist, reichen.</p>
+          <ul class="checks">
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Android-Handy</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>14 Tage dabei</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Kostenlos</li>
+          </ul>
+          <div class="cta-row">
+            <a class="btn go" href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAMAANCKvOVURUI3VVFSSzA4U01UQk9PWkVQRE9CTVNBQi4u" rel="noopener"><svg aria-hidden="true"><use href="#i-pencil"/></svg>Zur Anmeldung</a>
+          </div>
+          <p class="fine">Das Formular läuft über Microsoft Forms. Was beim Test mit deinen Daten passiert, steht in der <a href="datenschutz.html#test">Datenschutzerklärung</a>. Fragen? <a href="mailto:projectpoppygames@gmail.com">projectpoppygames@gmail.com</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faq-titel">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="tag acc">Gut zu wissen</span>
+        <h2 id="faq-titel">Häufige Fragen</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>Was kostet FlowLogic?</summary>
+          <div class="answer"><p>FlowLogic ist kostenlos, und alle Rätsel kannst du ohne Kauf spielen. Zwischen den Levels läuft Werbung. Wer möchte, kann im Spiel Münzen kaufen oder die Werbung per Kauf abschalten.</p></div>
+        </details>
+        <details>
+          <summary>Auf welchen Geräten läuft FlowLogic?</summary>
+          <div class="answer"><p>Auf Android-Handys und -Tablets, gespielt wird im Querformat. Eine Version fürs iPhone gibt es bisher nicht.</p></div>
+        </details>
+        <details>
+          <summary>Muss ich programmieren können?</summary>
+          <div class="answer"><p>Nein. Du setzt fertige Bausteine zusammen, ein Tutorial führt dich hinein, und jeder neue Baustein wird vorher kurz erklärt.</p></div>
+        </details>
+        <details>
+          <summary>Brauche ich ein Konto?</summary>
+          <div class="answer"><p>Nein. Du brauchst kein Konto, und dein Spielstand bleibt auf deinem Gerät. Mehr dazu steht in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p></div>
+        </details>
+        <details class="if-test">
+          <summary>Wann erscheint FlowLogic?</summary>
+          <div class="answer"><p>Vor dem Start läuft ein geschlossener Test bei Google Play. Sobald Google die App danach freigibt, erscheint FlowLogic für alle. Neuigkeiten gibt es bei Project Poppy Games auf <a href="https://www.youtube.com/@ProjectPoppyGames" rel="noopener">YouTube</a> und <a href="https://www.instagram.com/projectpoppygames/" rel="noopener">Instagram</a>.</p></div>
+        </details>
+        <details>
+          <summary>Wer steckt hinter FlowLogic?</summary>
+          <div class="answer"><p>Project Poppy Games, ein kleines Indie-Studio aus Deutschland. FlowLogic ist das erste Spiel des Studios. Fragen, Feedback oder einen Fehler gefunden? Schreib an <a href="mailto:projectpoppygames@gmail.com">projectpoppygames@gmail.com</a>.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="section dots final" aria-labelledby="final-titel">
+    <div class="wrap">
+      <svg class="flo" viewBox="0 0 64 74" aria-hidden="true"><use href="#flo"/></svg>
+      <h2 id="final-titel">Bereit zum Knobeln?</h2>
+      <p class="if-test">FlowLogic erscheint bald bei Google Play. Bis dahin kannst du als Tester dabei sein.</p>
+      <p class="if-live">FlowLogic gibt es kostenlos bei Google Play.</p>
+      <div class="cta-row">
+        <a class="btn go if-test" href="#tester"><svg aria-hidden="true"><use href="#i-pencil"/></svg>Tester werden</a>
+        <span class="btn soon if-test"><svg aria-hidden="true"><use href="#i-clock"/></svg>Bald bei Google Play</span>
+        <a class="btn go if-live" href="https://play.google.com/store/apps/details?id=de.projectpoppygames.flowlogic"><svg aria-hidden="true"><use href="#i-download"/></svg>Bei Google Play laden</a>
+      </div>
+    </div>
+  </section>
+
 </main>
 
 <footer class="site">
   <div class="bar">
-    <span>© 2026 Project Poppy Games</span>
-    <span><a href="datenschutz.html">Datenschutz</a><a href="impressum.html">Impressum</a></span>
+    <div class="studio">
+      <svg viewBox="0 0 200 200" aria-hidden="true"><g transform="rotate(-18 100 100)"><circle cx="58" cy="100" r="46" fill="#C24537"/><circle cx="142" cy="100" r="46" fill="#C24537"/><circle cx="100" cy="58" r="46" fill="#F0513A"/><circle cx="100" cy="142" r="46" fill="#F0513A"/><circle cx="138" cy="100" r="4" fill="#1D1A2B"/><circle cx="126.9" cy="126.9" r="4" fill="#1D1A2B"/><circle cx="100" cy="138" r="4" fill="#1D1A2B"/><circle cx="73.1" cy="126.9" r="4" fill="#1D1A2B"/><circle cx="62" cy="100" r="4" fill="#1D1A2B"/><circle cx="73.1" cy="73.1" r="4" fill="#1D1A2B"/><circle cx="100" cy="62" r="4" fill="#1D1A2B"/><circle cx="126.9" cy="73.1" r="4" fill="#1D1A2B"/><circle cx="100" cy="100" r="30" fill="#1D1A2B"/><rect x="94" y="83" width="12" height="34" rx="3" fill="#FFFFFF"/><rect x="83" y="94" width="34" height="12" rx="3" fill="#FFFFFF"/></g></svg>
+      <div><b>Ein Spiel von Project Poppy Games</b><span>© 2026 Project Poppy Games</span></div>
+    </div>
+    <nav class="footlinks" aria-label="Weitere Links">
+      <a href="https://www.youtube.com/@ProjectPoppyGames" rel="noopener">YouTube</a>
+      <a href="https://www.instagram.com/projectpoppygames/" rel="noopener">Instagram</a>
+      <a href="mailto:projectpoppygames@gmail.com">Kontakt</a>
+      <a href="datenschutz.html">Datenschutz</a>
+      <a href="impressum.html">Impressum</a>
+    </nav>
   </div>
 </footer>
 </body>
