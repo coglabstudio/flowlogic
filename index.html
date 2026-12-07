@@ -23,8 +23,8 @@
 <link rel="preload" href="fonts/sora-0.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="spiel.css">
-<script src="spiel.js" defer></script>
-<noscript><style>.spiel { display: none; }</style></noscript>
+<script src="spiel.js" defer onerror="var e=document.getElementById('probelevel');if(e)e.hidden=true"></script>
+<noscript><style>.spiel, a[href="#probelevel"] { display: none; }</style></noscript>
 </head>
 <!--
   Phase der Seite:
@@ -84,9 +84,9 @@
         <p class="lead reveal r3">Im Büro von Roboter Flo stapelt sich die Post. Bau Workflows aus Bedingungen, Schleifen und Zählern und schau zu, wie jede Mail, jede Rechnung und jedes Paket im richtigen Ordner landet.</p>
         <div class="cta-row reveal r4">
           <a class="btn go if-test" href="#tester"><svg aria-hidden="true"><use href="#i-pencil"/></svg>Tester werden</a>
-          <span class="btn soon if-test"><svg aria-hidden="true"><use href="#i-clock"/></svg>Bald bei Google Play</span>
           <a class="btn go if-live" href="https://play.google.com/store/apps/details?id=de.projectpoppygames.flowlogic"><svg aria-hidden="true"><use href="#i-download"/></svg>Bei Google Play laden</a>
-          <a class="btn ghost" href="#probelevel"><svg aria-hidden="true"><use href="#i-play"/></svg>Jetzt ausprobieren</a>
+          <a class="btn ghost" href="#probelevel"><svg aria-hidden="true"><use href="#i-play"/></svg>Ausprobieren</a>
+          <span class="btn soon if-test"><svg aria-hidden="true"><use href="#i-clock"/></svg>Bald bei Google Play</span>
         </div>
         <ul class="facts reveal r4">
           <li>Kostenlos für Android</li>
@@ -113,7 +113,7 @@
   <div class="showcase">
     <div class="wrap">
       <!-- Probelevel: Level 1 „Posteingang“ zum Spielen im Browser (spiel.js, spiel.css). Ohne JavaScript erscheint der Screenshot. -->
-      <section class="spiel" id="probelevel" aria-labelledby="spiel-titel"></section>
+      <section class="spiel" id="probelevel" aria-label="Probelevel"></section>
       <noscript>
         <figure class="frame">
           <img src="img/workflow-1600.webp" srcset="img/workflow-800.webp 800w, img/workflow-1600.webp 1600w" sizes="(max-width: 1080px) calc(100vw - 40px), 1040px" width="1600" height="900" alt="Spielbrett im Level „Chefsache“: Die Post läuft durch einen Workflow aus Bedingungen und wird je nach Typ und Wert in die Ordner Chef, Buchhaltung und Archiv sortiert.">
