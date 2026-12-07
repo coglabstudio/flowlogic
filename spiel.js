@@ -417,10 +417,10 @@
   }
   const fcHTML = (n, tot) => tot ? `<span aria-hidden="true">${n}/${tot}</span><span class="fl-vh">${n} von ${tot} abgelegt</span>` : '';
   const folderEl = name => $(`.fl-folder[data-fi="${LEVEL.folders.indexOf(name)}"]`);
-  function toast(t, kind = '') {
+  function toast(t, kind = '', silent = false) {
     toastEl.innerHTML = t ? `<span>${esc(t)}</span>` : '';
     toastEl.className = 'fl-toast' + (t ? ' fl-show' : '') + (kind ? ' fl-' + kind : '');
-    announce(srToast, t);
+    if (!silent) announce(srToast, t);
   }
 
   // Brett einpassen (breite Ansicht) oder senkrecht stapeln (schmale Ansicht)
@@ -431,7 +431,8 @@
     flowEl.style.setProperty('--z', 1);
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     for (const k of rootSeq.children) { const b = k.getBoundingClientRect(); x0 = Math.min(x0, b.left); x1 = Math.max(x1, b.right); y0 = Math.min(y0, b.top); y1 = Math.max(y1, b.bottom); }
-    const f = Math.min(board.clientWidth / (x1 - x0 + 56), board.clientHeight / (y1 - y0 + 96), 1);
+    const cs = getComputedStyle(rootSeq), px = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 4, py = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + 4;
+    const f = Math.min(board.clientWidth / (x1 - x0 + px), board.clientHeight / (y1 - y0 + py), 1);
     const z = Math.max(ZMIN, Math.floor(f * 100) / 100);
     flowEl.style.setProperty('--z', z);
     if (z >= 1) board.scrollLeft = 0;
@@ -447,6 +448,7 @@
       const o = (pending && pending.opener) || (picking && picking.opener);
       if (!flip && o && o.isConnected) place(o, false); else closeMenu(true);
     }
+    if (running && vertical) root.style.setProperty('--fh', rightEl.offsetHeight + 'px');
     if (start.isConnected) start.style.top = barEl.offsetHeight + 'px';
     if (tut) tut.reveal = true;
     fit();
@@ -647,6 +649,8 @@
     } else el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: RM ? 'auto' : 'smooth' });
   }
   const cardEl = id => $(`[data-card="${id}"]`);
+  // Ziel für den fliegenden Stein: das Symbol der Karte, in schmalen Spuren (Symbol ausgeblendet) der Titel
+  const anchor = c => { const t = c.querySelector('.fl-tile'); return t && t.getClientRects().length ? t : (c.querySelector('.fl-t') || c); };
   function clearRun() {
     root.querySelectorAll('.fl-card.fl-on,.fl-card.fl-bad,.fl-endn.fl-bad,.fl-folder.fl-bad,.fl-folder.fl-hit,.fl-folder.fl-win').forEach(e => e.classList.remove('fl-on', 'fl-bad', 'fl-hit', 'fl-win'));
     root.querySelectorAll('.fl-drop').forEach(d => { d.innerHTML = ''; });
@@ -691,14 +695,14 @@
             await wait(RM ? 0 : 200 / SPD);
           }
         } else {
-          const c = cardEl(tk.from); see(c); tok._el = c.querySelector('.fl-tile'); tok._p = P(tok._el);
+          const c = cardEl(tk.from); see(c); tok._el = anchor(c); tok._p = P(tok._el);
           tok.animate([{ transform: `translate(${tok._p.x}px,${tok._p.y}px) scale(.3)` }, { transform: `translate(${tok._p.x}px,${tok._p.y}px) scale(1)` }], { duration: RM ? 0 : 220 / SPD, fill: 'forwards' });
           await wait(RM ? 0 : 200 / SPD);
         }
         for (const t of tk.steps) {
           hops++;
           const D2 = fast ? 170 : hops > 16 ? 150 : 420, W = fast ? 35 : hops > 16 ? 40 : 160;
-          const c = cardEl(t.id); see(c); await hop(tok, c.querySelector('.fl-tile'), D2);
+          const c = cardEl(t.id); see(c); await hop(tok, anchor(c), D2);
           c.classList.add('fl-on'); tok.innerHTML = chip(t.snap, ghost ? 'fl-ghost' : '', true);
           let lane = null;
           if (t.br !== undefined) { lane = $(`[data-lane="${t.id}.${t.br ? 'y' : 'n'}"]`); if (lane) { lane.classList.add('fl-flash'); setTimeout(() => lane.classList.remove('fl-flash'), (W + D2) / SPD); } }
@@ -757,9 +761,10 @@
   }
   function failed() {
     busy(false); if (tut) tut.failed = true;
-    if (!vertical) see(toastEl);
-    // schmal: Testlauf-Knopf in Sicht holen (die Meldung klebt unten), außer die Anleitung zeigt gleich auf den Fehler
-    btn('run').focus({ preventScroll: !vertical || !!tut });
+    btn('run').focus({ preventScroll: true });
+    if (!vertical) { see(toastEl); return; }
+    // schmal: Ende des Spiels zeigen (Ordner mit dem Fehler und darunter die Meldung), außer die Anleitung zeigt gleich auf den Fehler
+    if (!tut) { const g = game.getBoundingClientRect(); if (g.bottom + 12 > innerHeight) scrollBy({ top: g.bottom + 12 - innerHeight, behavior: RM ? 'auto' : 'smooth' }); }
   }
 
   // ================= Erfolg =================
@@ -794,7 +799,7 @@
   }
   function win() {
     const n = count(flow), s = n <= LEVEL.par ? 3 : n <= LEVEL.par + 2 ? 2 : 1;
-    best = Math.max(best, s); header(); celebrate(s); toast('Level geschafft!', 'good');
+    best = Math.max(best, s); header(); celebrate(s); toast('Level geschafft!', 'good', true); // der Dialog sagt es schon
     if (tut) endTut();
     dialog(`${bo(s === 3 ? 'wow' : 'happy', 64)}<h3 id="fl-dlg-t">Level ${LEVEL.nr} geschafft!</h3>${starsRow(s)}<p class="fl-bosay">„${say(s === 3 ? 'perfect' : 'win')}“</p><p>${n}&nbsp;Bausteine · 3&nbsp;Sterne bei höchstens&nbsp;${LEVEL.par}.${s < 3 ? ' Geht es kürzer?' : ''}</p><p class="fl-more">In der App warten 70 Rätsel in 6 Welten, mit Schleifen, Zählern, Kopien und mehr.</p><div class="fl-btns"><button type="button" class="fl-btn" data-act="close">Weiter tüfteln</button><a class="fl-btn fl-go if-test" href="#tester" data-act="close">Tester werden</a><a class="fl-btn fl-go if-live" href="${PLAY_URL}" data-act="close">Bei Google Play laden</a></div>`);
   }
@@ -810,6 +815,7 @@
   dlg.addEventListener('close', () => {
     const a = document.activeElement;
     if (!viaLink && (!a || a === document.body || !root.contains(a))) btn('run').focus({ preventScroll: true });
+    else if (!viaLink && vertical && a) a.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' });
     viaLink = false;
   });
 
@@ -870,16 +876,16 @@
     if (running) return null; // Während des Testlaufs steht der Hinweis in der Meldung
     const A = analyse();
     if (A.solved) return { n: TOTAL, key: 'run', t: () => btn('run'), txt: 'Fertig gebaut! Starte jetzt den Testlauf.' };
+    if (A.stray) return { n: 8, key: 'stray' + A.stray, t: () => cardEl(A.stray), txt: 'Fast! Dieser Baustein ist zu viel. Lösch ihn mit dem ×, dann passt alles.' };
     const s = buildStep();
     if (s) { if (tut.failed) { s.key += '!'; s.txt = 'Noch nicht fertig: ' + s.txt; } return s; }
-    if (A.stray) return { n: 8, key: 'stray' + A.stray, t: () => cardEl(A.stray), txt: 'Fast! Dieser Baustein ist zu viel. Lösch ihn mit dem ×, dann passt alles.' };
     return { n: 8, key: 'check' + (tut.failed ? '!' : ''), t: () => btn('run'), txt: tut.failed ? 'Die Meldung sagt dir, welches Item falsch gelandet ist. Pass den Flow an und starte den Testlauf noch einmal.' : 'Hier passt noch etwas nicht. Starte den Testlauf: Die Meldung zeigt dir, welches Item falsch landet.' };
   }
   let raf = 0, last = '', lastTxt = '';
-  function startTut() { tut = { ack: false, failed: false, key: '', reveal: false }; root.classList.add('fl-tut'); loop(); }
+  function startTut() { tut = { ack: false, failed: false, key: '', reveal: false, said: new Set() }; root.classList.add('fl-tut'); loop(); }
   function endTut() {
     tut = null; cancelAnimationFrame(raf); raf = 0; root.classList.remove('fl-tut');
-    spot.style.display = 'none'; bub.style.display = 'none'; bub.innerHTML = ''; last = ''; lastTxt = '';
+    spot.style.display = 'none'; bub.style.display = 'none'; bub.innerHTML = ''; last = ''; lastTxt = ''; announce(srTut, '');
     root.querySelectorAll('.fl-pulse').forEach(b => b.classList.remove('fl-pulse'));
   }
   function loop() { cancelAnimationFrame(raf); if (!tut || !visible) { raf = 0; return; } coachNow(); raf = requestAnimationFrame(loop); }
@@ -895,7 +901,8 @@
     if (tut.key !== s.key) {
       tut.key = s.key; tut.reveal = false;
       bub.innerHTML = `<div class="fl-bs">Anleitung · Schritt ${s.n} von ${TOTAL}</div><p>${s.txt}</p><div class="fl-bb"><button type="button" class="fl-skip" data-act="tutend">Anleitung beenden</button>${s.btn ? `<button type="button" class="fl-nx" data-act="tutnext">${s.btn}</button>` : ''}</div>`;
-      if (s.txt !== lastTxt) { lastTxt = s.txt; announce(srTut, `Anleitung, Schritt ${s.n} von ${TOTAL}: ${s.txt}`); }
+      // jeden Schritt nur einmal ansagen (nicht bei jedem Öffnen und Schließen eines Menüs)
+      if (s.txt !== lastTxt && !tut.said.has(s.key)) { lastTxt = s.txt; tut.said.add(s.key); announce(srTut, `Anleitung, Schritt ${s.n} von ${TOTAL}: ${s.txt}`); }
       if (el && !inMenu) see(el, true);
       // „Verstanden“ gleich erreichbar machen, wenn gerade im Spiel gearbeitet wird
       focusNext = !!s.btn && !menuOpen() && root.contains(document.activeElement);
