@@ -6,7 +6,8 @@
 (() => {
   'use strict';
   const root = document.getElementById('probelevel');
-  if (!root || !Element.prototype.animate) return;
+  if (!root) return;
+  if (!Element.prototype.animate) { root.hidden = true; return; } // sehr alte Browser: Bereich ausblenden statt leer lassen
 
   // ================= Level (Welt 1 der App) =================
   const R = 'rot', G = 'grün', B = 'blau';
@@ -268,7 +269,7 @@
   // ================= Darstellung =================
   const tile = (c, ico) => `<span class="fl-tile" style="background:var(${c})">${ico}</span>`;
   const itemLabel = it => `${TYPES[it.type]}, ${it.color}, Wert ${it.value}${it.stamped ? ', gestempelt' : ''}`;
-  const chip = (it, cls = '', deco = false) => `<span class="fl-pc ${it.type === 'stapel' ? 'fl-stk ' : ''}${cls}" data-c="${it.color}" style="--c:${COLORS[it.color]}" ${deco ? 'aria-hidden="true"' : `role="img" aria-label="${itemLabel(it)}"`}>${ICON[it.type]}<b>${it.value}</b>${it.stamped ? `<i>${IC.stamp}</i>` : ''}${it.runde ? `<u>↻${it.runde}</u>` : ''}</span>`;
+  const chip = (it, cls = '', deco = false) => `<span class="fl-pc ${it.type === 'stapel' ? 'fl-stk ' : ''}${cls}" data-c="${it.color}" style="--c:${COLORS[it.color]}" ${deco ? 'aria-hidden="true"' : `role="img" aria-label="${cls.includes('fl-ghost') ? 'Zusatz-Test: ' : ''}${itemLabel(it)}"`}>${ICON[it.type]}<b>${it.value}</b>${it.stamped ? `<i>${IC.stamp}</i>` : ''}${it.runde ? `<u>↻${it.runde}</u>` : ''}</span>`;
   const star = (on, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="${on ? '#f5b301' : 'none'}" stroke="${on ? '#f5b301' : '#93a3ba'}" stroke-width="1.6" stroke-linejoin="round" opacity="${on ? 1 : 0.5}"/></svg>`;
   const starsLabel = s => s ? `${s} von 3 Sternen` : 'Noch keine Sterne';
   function bo(mood = 'happy', w = 60) {
@@ -303,7 +304,7 @@
     <div class="fl-bw">
       <div class="fl-board"><div class="fl-flow" role="group" aria-label="Dein Workflow"></div></div>
       <div class="fl-hud"></div>
-      <div class="fl-toast" role="status" aria-live="polite"></div>
+      <div class="fl-toast" aria-hidden="true"></div>
     </div>
     <div class="fl-side fl-r">
       <div class="fl-h"><span>Ordner</span></div>
@@ -323,10 +324,13 @@
 </div>
 <div class="fl-fx" aria-hidden="true"></div>
 <div class="fl-spot" aria-hidden="true"></div>
-<div class="fl-bub" role="status" aria-live="polite"></div>
+<div class="fl-bub"></div>
 <div class="fl-menu" role="menu"></div>
+<div class="fl-vh" role="status" aria-live="polite" data-sr="toast"></div>
+<div class="fl-vh" role="status" aria-live="polite" data-sr="tut"></div>
 <dialog class="fl-dlg" aria-labelledby="fl-dlg-t"></dialog>`;
   root.classList.add('fl-on');
+  root.removeAttribute('aria-label'); root.setAttribute('aria-labelledby', 'spiel-titel');
 
   const $ = s => root.querySelector(s);
   const game = $('.fl-game'), board = $('.fl-board'), flowEl = $('.fl-flow'), hud = $('.fl-hud'), toastEl = $('.fl-toast');
@@ -334,20 +338,27 @@
   const spot = $('.fl-spot'), bub = $('.fl-bub'), dlg = $('.fl-dlg'), start = $('.fl-start');
   const btn = a => $(`[data-act="${a}"]`);
   const setInert = (el, on) => { if (on) el.setAttribute('inert', ''); else el.removeAttribute('inert'); };
-  const tools = $('.fl-tools'), mainEl = $('.fl-main');
+  const tools = $('.fl-tools'), mainEl = $('.fl-main'), rightEl = $('.fl-r'), barEl = $('.fl-bar'), bwEl = $('.fl-bw');
+  const srToast = $('[data-sr="toast"]'), srTut = $('[data-sr="tut"]');
+  // Ansagen für Screenreader: eigene, immer vorhandene Bereiche, damit nichts verloren geht
+  function announce(el, t) {
+    const n = el._n = (el._n || 0) + 1;
+    el.textContent = '';
+    if (t) setTimeout(() => { if (el._n === n) el.textContent = t; }, 60);
+  }
   // Bis zum Start liegt der Auftrag über dem Spiel: Knöpfe dahinter sind gesperrt, die Überschrift bleibt lesbar
   setInert(tools, true); setInert(mainEl, true);
 
   const vkind = s => s.t === 'file' ? 'folder' : s.t === 'color' ? 'color' : s.prop;
   function disp(s, f) {
     if (f === 'prop') return `${PROPS[s.prop].ico}<span class="fl-pt">${PROPS[s.prop].label}</span>`;
-    if (f === 'op') return `<big>${s.op}</big>`;
+    if (f === 'op') return `<span class="fl-big">${s.op}</span>`;
     const k = vkind(s), v = s.val;
     if (k === 'folder') return `${IC.file}<span class="fl-pt">${esc(v)}</span>`;
     if (k === 'color') return `<span class="fl-sw" data-c="${v}" style="background:${COLORS[v]}"></span><span class="fl-pt">${v}</span>`;
     if (k === 'type') return `${ICON[v]}<span class="fl-pt">${TYPES[v]}</span>`;
     if (k === 'stamp') return `<span class="fl-pt">${v === 'ja' ? 'gestempelt' : 'ohne'}</span>`;
-    return `<big>${esc(v)}</big>`;
+    return `<span class="fl-big">${esc(v)}</span>`;
   }
   function pillLabel(s, f) {
     if (f === 'prop') return `Geprüft wird: ${PROPS[s.prop].label}. Ändern`;
@@ -365,7 +376,7 @@
     if (s.t === 'cond' || s.t === 'loop') ctl = `<div class="fl-cs">${s.t === 'loop' ? '<span class="fl-kw">solange</span>' : ''}${pill(s, 'prop')}${pill(s, 'op')}${pill(s, 'val')}</div>`;
     else if (s.t === 'color' || s.t === 'file') ctl = `<div class="fl-cs">${pill(s, 'val')}</div>`;
     else ctl = '';
-    return `<div class="fl-card${s.t === 'cond' || s.t === 'loop' ? ' fl-wide' : ''}${ctl ? '' : ' fl-slim'}" data-card="${s.id}" role="group" aria-label="${b.name}"><div class="fl-top">${tile(b.c, IC[s.t])}<span class="fl-t">${b.name}</span><button type="button" class="fl-x" data-del="${s.id}" aria-label="${b.name} löschen" title="Löschen">${IC.x}</button></div>${ctl}</div>`;
+    return `<div class="fl-card${s.t === 'cond' || s.t === 'loop' ? ' fl-wide' : ''}${ctl ? '' : ' fl-slim'}" data-card="${s.id}" role="group" aria-labelledby="t-${s.id}"><div class="fl-top">${tile(b.c, IC[s.t])}<span class="fl-t" id="t-${s.id}">${b.name}</span><button type="button" class="fl-x" data-del="${s.id}" aria-label="${b.name} löschen" title="Löschen">${IC.x}</button></div>${ctl}</div>`;
   }
   const where = k => k === 'root' ? '' : k.endsWith('.yes') ? ' in der Ja-Spur' : k.endsWith('.no') ? ' in der Nein-Spur' : k.endsWith('.lane') ? ' in der Kopie-Spur' : ' in der Schleife';
   const joint = (k, i, n) => `<div class="fl-j"><button type="button" class="fl-add" data-add="${k}" data-i="${i}" aria-haspopup="menu" aria-expanded="false" aria-label="Schritt einfügen${where(k)}, Position ${i + 1} von ${n + 1}">+</button></div>`;
@@ -382,9 +393,9 @@
   function render() {
     const n = count(flow);
     flowEl.innerHTML = `<div class="fl-seq fl-root"><div class="fl-card fl-trig fl-slim" data-trig><div class="fl-top">${tile('--trig', IC.trig)}<span class="fl-t">Wenn ein Item eintrifft</span></div></div>${seq(flow, 'root')}<div class="fl-endn" data-endn>nicht<br>abgelegt</div></div>`;
-    hud.innerHTML = `<span>Bausteine <b>${n}</b></span><span>3 Sterne bei <b>≤ ${LEVEL.par}</b></span><button type="button" class="fl-hb fl-cbb" data-act="cb" aria-pressed="${cbMode}" aria-label="Farbmuster: Jede Farbe bekommt ein eigenes Muster" title="Farbmuster">${IC.pattern}</button><button type="button" class="fl-hb fl-spd" data-act="spd" aria-label="Tempo des Testlaufs: ${SPD}-fach" title="Tempo">${SPD}×</button>`;
-    btn('undo').disabled = !hist.length || running;
-    btn('reset').disabled = !flow.length || running;
+    hud.innerHTML = `<span>Bausteine <b>${n}</b></span><span>3 Sterne bei <b>≤ ${LEVEL.par}</b></span><button type="button" class="fl-hb fl-cbb" data-act="cb" aria-pressed="${cbMode}" aria-label="Farbmuster: Jede Farbe bekommt ein eigenes Muster" title="Farbmuster">${IC.pattern}</button><button type="button" class="fl-hb fl-spd" data-act="spd" aria-label="Tempo ${SPD}×" title="Tempo des Testlaufs">${SPD}×</button>`;
+    btn('undo').disabled = !hist.length;
+    btn('reset').disabled = !flow.length;
     fit();
   }
   function header() {
@@ -401,14 +412,19 @@
     const pv = PREVIEW;
     foldersEl.innerHTML = LEVEL.folders.map((f, fi) => {
       const soll = pv ? pv.filter(e => e.folder === f) : [];
-      return `<div class="fl-folder" data-fi="${fi}" role="group" aria-label="Ordner ${esc(f)}"><div class="fl-fh">${tile('--file', IC.file)}<span>${esc(f)}</span><em class="fl-fc">${soll.length ? `0/${soll.length}` : ''}</em></div>${soll.length ? `<div class="fl-soll" role="group" aria-label="So soll es am Ende aussehen">${soll.map(e => chip(e.it, 'fl-xs')).join('')}</div>` : ''}<div class="fl-drop"></div></div>`;
+      return `<div class="fl-folder" data-fi="${fi}" role="group" aria-label="Ordner ${esc(f)}"><div class="fl-fh">${tile('--file', IC.file)}<span aria-hidden="true">${esc(f)}</span><em class="fl-fc">${fcHTML(0, soll.length)}</em></div>${soll.length ? `<div class="fl-soll" role="group" aria-label="So soll es am Ende aussehen">${soll.map(e => chip(e.it, 'fl-xs')).join('')}</div>` : ''}<div class="fl-drop" role="group" aria-label="Abgelegt"></div></div>`;
     }).join('');
   }
+  const fcHTML = (n, tot) => tot ? `<span aria-hidden="true">${n}/${tot}</span><span class="fl-vh">${n} von ${tot} abgelegt</span>` : '';
   const folderEl = name => $(`.fl-folder[data-fi="${LEVEL.folders.indexOf(name)}"]`);
-  function toast(t, kind = '') { toastEl.textContent = t; toastEl.className = 'fl-toast' + (t ? ' fl-show' : '') + (kind ? ' fl-' + kind : ''); }
+  function toast(t, kind = '') {
+    toastEl.innerHTML = t ? `<span>${esc(t)}</span>` : '';
+    toastEl.className = 'fl-toast' + (t ? ' fl-show' : '') + (kind ? ' fl-' + kind : '');
+    announce(srToast, t);
+  }
 
   // Brett einpassen (breite Ansicht) oder senkrecht stapeln (schmale Ansicht)
-  const ZMIN = 0.55;
+  const ZMIN = matchMedia('(pointer: coarse)').matches ? 0.7 : 0.55; // auf Touch-Geräten lieber scrollen als winzig
   function fit() {
     const rootSeq = flowEl.firstElementChild;
     if (vertical || !rootSeq) { flowEl.style.removeProperty('--z'); return; }
@@ -416,34 +432,50 @@
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     for (const k of rootSeq.children) { const b = k.getBoundingClientRect(); x0 = Math.min(x0, b.left); x1 = Math.max(x1, b.right); y0 = Math.min(y0, b.top); y1 = Math.max(y1, b.bottom); }
     const f = Math.min(board.clientWidth / (x1 - x0 + 56), board.clientHeight / (y1 - y0 + 96), 1);
-    const z = Math.max(ZMIN, Math.floor(f * 20) / 20);
+    const z = Math.max(ZMIN, Math.floor(f * 100) / 100);
     flowEl.style.setProperty('--z', z);
     if (z >= 1) board.scrollLeft = 0;
   }
   function setMode() {
-    const v = root.clientWidth < 880;
-    if (v !== vertical) { vertical = v; root.classList.toggle('fl-v', v); closeMenu(); }
-    if (!running) fit();
+    const v = root.clientWidth < 880, flip = v !== vertical;
+    if (flip) {
+      vertical = v; root.classList.toggle('fl-v', v);
+      // Meldung: breit unten im Brett, schmal am Ende des Spiels (klebt dann unten am Bildschirm)
+      if (v) game.append(toastEl); else bwEl.append(toastEl);
+    }
+    if (menuOpen()) {
+      const o = (pending && pending.opener) || (picking && picking.opener);
+      if (!flip && o && o.isConnected) place(o, false); else closeMenu(true);
+    }
+    if (start.isConnected) start.style.top = barEl.offsetHeight + 'px';
+    if (tut) tut.reveal = true;
+    fit();
   }
 
   // ================= Menüs =================
   const menuOpen = () => menu.classList.contains('fl-show');
-  function place(opener) {
+  function place(opener, focus = true) {
     menu.classList.add('fl-show');
     const rr = root.getBoundingClientRect(), r = opener.getBoundingClientRect();
     const mw = menu.offsetWidth, mh = menu.offsetHeight;
     let x = r.left + r.width / 2 - mw / 2 - rr.left;
     x = Math.max(8, Math.min(x, rr.width - mw - 8));
-    const below = r.bottom + 8, above = r.top - mh - 8;
-    const yView = (below + mh <= innerHeight - 8 || above < 70) ? below : above;
-    let y = yView - rr.top;
+    // Erst im Spielrahmen entscheiden (unter oder über dem Knopf), dann im Bildschirm
+    const bTop = r.bottom - rr.top + 8, aTop = r.top - rr.top - mh - 8;
+    const fitsB = bTop + mh <= rr.height - 8, fitsA = aTop >= 8;
+    const viewB = r.bottom + 8 + mh <= innerHeight - 8, viewA = r.top - mh - 8 >= 70;
+    let y = fitsB && (viewB || !fitsA || !viewA) ? bTop : fitsA ? aTop : bTop;
     y = Math.max(8, Math.min(y, rr.height - mh - 8));
     menu.style.left = x + 'px'; menu.style.top = y + 'px';
+    opener.setAttribute('aria-expanded', 'true');
+    if (!focus) return;
     const mr = menu.getBoundingClientRect();
     if (mr.bottom > innerHeight || mr.top < 70) menu.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' });
-    const f = menu.querySelector('.fl-cur') || menu.querySelector('button:not(:disabled)');
+    // In der Anleitung den Eintrag fokussieren, auf den sie zeigt
+    let f = null;
+    if (tut) { const st = coachStep(), tg = st && st.t && st.t(); if (tg && menu.contains(tg)) f = tg; }
+    f = f || menu.querySelector('.fl-cur') || menu.querySelector('button:not(:disabled)');
     if (f) f.focus({ preventScroll: true });
-    opener.setAttribute('aria-expanded', 'true');
   }
   function openMenu(opener, k, i) {
     closeMenu(); pending = { k, i, opener }; opener.classList.add('fl-act');
@@ -457,13 +489,13 @@
     menu.className = 'fl-menu fl-pkm';
     let title, cls, opts; const k = f === 'val' ? vkind(s) : f;
     if (f === 'prop') { title = 'Was soll geprüft werden?'; cls = 'list'; opts = lvProps().map(pr => ({ v: pr, l: PROPS[pr].label, h: `<span class="fl-pi">${PROPS[pr].ico}</span><span><b>${PROPS[pr].label}</b><small>${PROPS[pr].hint}</small></span>` })); }
-    else if (f === 'op') { title = 'Vergleich'; cls = 'ops'; opts = PROPS[s.prop].ops.map(o => ({ v: o, l: OPN[o], h: `<big>${o}</big><small>${OPN[o]}</small>` })); }
-    else if (k === 'color') { title = s.t === 'color' ? 'Neue Farbe' : 'Farbe'; cls = 'sw'; opts = Object.keys(COLORS).map(c => ({ v: c, l: c, h: `<span class="fl-swb" data-c="${c}" style="background:${COLORS[c]}"></span><small>${c}</small>` })); }
-    else if (k === 'type') { title = 'Typ'; cls = 'sw'; opts = PROPS.type.vals.filter(t => t !== 'stapel' || hasStacks()).map(t => ({ v: t, l: TYPES[t], h: `<span class="fl-pi">${ICON[t]}</span><small>${TYPES[t]}</small>` })); }
+    else if (f === 'op') { title = 'Vergleich'; cls = 'ops'; opts = PROPS[s.prop].ops.map(o => ({ v: o, l: OPN[o], h: `<span class="fl-big">${o}</span><small>${OPN[o]}</small>` })); }
+    else if (k === 'color') { title = s.t === 'color' ? 'Neue Farbe' : 'Farbe'; cls = 'sw3'; opts = Object.keys(COLORS).map(c => ({ v: c, l: c, h: `<span class="fl-swb" data-c="${c}" style="background:${COLORS[c]}"></span><small>${c}</small>` })); }
+    else if (k === 'type') { title = 'Typ'; cls = 'sw3'; opts = PROPS.type.vals.filter(t => t !== 'stapel' || hasStacks()).map(t => ({ v: t, l: TYPES[t], h: `<span class="fl-pi">${ICON[t]}</span><small>${TYPES[t]}</small>` })); }
     else if (k === 'stamp') { title = 'Stempel'; cls = 'sw2'; opts = [{ v: 'ja', l: 'gestempelt', h: `<span class="fl-pi">${IC.stamp}</span><small>gestempelt</small>` }, { v: 'nein', l: 'ohne Stempel', h: `<span class="fl-pi">${IC.x}</span><small>ohne Stempel</small>` }]; }
     else if (k === 'folder') { title = 'Ordner'; cls = 'list'; opts = LEVEL.folders.map(fo => ({ v: fo, l: fo, h: `<span class="fl-pi fl-g">${IC.file}</span><b>${esc(fo)}</b>` })); }
-    else if (k === 'sum') { title = 'Summe'; cls = 'num7'; opts = N21.map(v => ({ v, l: v, h: `<big>${v}</big>` })); }
-    else { title = k === 'ctr' ? 'Zählerstand' : k === 'runde' ? 'Runde' : 'Wert'; cls = 'num'; opts = N10.map(v => ({ v, l: v, h: `<big>${v}</big>` })); }
+    else if (k === 'sum') { title = 'Summe'; cls = 'num7'; opts = N21.map(v => ({ v, l: v, h: `<span class="fl-big">${v}</span>` })); }
+    else { title = k === 'ctr' ? 'Zählerstand' : k === 'runde' ? 'Runde' : 'Wert'; cls = 'num'; opts = N10.map(v => ({ v, l: v, h: `<span class="fl-big">${v}</span>` })); }
     menu.setAttribute('aria-label', title);
     menu.innerHTML = `<div class="fl-pkh" aria-hidden="true">${title}</div><div class="fl-pk fl-${cls}">${opts.map(o => { const cur = String(o.v) === String(s[f]); return `<button type="button" class="fl-po${cur ? ' fl-cur' : ''}" role="menuitemradio" aria-checked="${cur}" aria-label="${esc(o.l)}" data-pv="${esc(o.v)}">${o.h}</button>`; }).join('')}</div>`;
     place(opener);
@@ -479,7 +511,7 @@
     const items = [...menu.querySelectorAll('button:not(:disabled)')];
     const i = items.indexOf(document.activeElement);
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeMenu(true); return; }
-    if (e.key === 'Tab') { closeMenu(true); e.preventDefault(); return; }
+    if (e.key === 'Tab') { closeMenu(true); return; } // Tab geht vom Knopf aus weiter
     let n = -1;
     if (e.key === 'ArrowDown' || e.key === 'ArrowRight') n = (i + 1) % items.length;
     else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') n = (i - 1 + items.length) % items.length;
@@ -494,13 +526,16 @@
   });
 
   // ================= Bearbeiten =================
-  function changed() { clearRun(); toast(''); if (tut) tut.failed = false; }
+  let ver = 0; // zählt Änderungen am Flow (für die Anleitung)
+  function changed() { ver++; clearRun(); toast(''); if (tut) tut.failed = false; }
+  // Ziel der Anleitung fokussieren: ein Knopf selbst oder der erste Knopf darin (z. B. in einer Karte)
+  const focusable = el => el ? (el.matches('button, a[href]') ? el : el.querySelector('button')) : null;
   function focusAfter(sel) { const el = $(sel); if (el) el.focus({ preventScroll: true }); }
   function fresh(id) { const c = $(`[data-card="${id}"]`); if (c) { c.classList.add('fl-fresh'); see(c); } }
 
   root.addEventListener('click', e => {
     const t = e.target.closest('button,a[data-act]');
-    if (!t || !root.contains(t) || t.disabled) return;
+    if (!t || !root.contains(t) || t.disabled || (running && t.getAttribute('aria-disabled') === 'true')) return;
     const d = t.dataset;
     if (d.add !== undefined) {
       if (running) return;
@@ -509,7 +544,7 @@
     }
     if (d.pick) {
       const p = pending; closeMenu();
-      if (p) { const lst = listFor(p.k); if (lst) { snap(); const s = mk(d.pick); lst.splice(p.i, 0, s); changed(); render(); fresh(s.id); focusAfter(`[data-card="${s.id}"] button`); } }
+      if (p) { const lst = listFor(p.k); if (lst) { snap(); const s = mk(d.pick); lst.splice(p.i, 0, s); changed(); render(); fresh(s.id); const c = cardEl(s.id); const f = c && (c.querySelector('.fl-pill') || c.querySelector('.fl-x')); if (f) f.focus({ preventScroll: true }); } }
       return;
     }
     if (d.pk) {
@@ -539,14 +574,23 @@
       case 'free': begin(false); break;
       case 'run': run(); break;
       case 'undo': if (hist.length && !running) { flow = JSON.parse(hist.pop()); changed(); render(); if (!hist.length) btn('run').focus(); } break;
-      case 'reset': if (flow.length && !running) { snap(); flow = []; changed(); render(); btn('undo').focus(); } break;
+      case 'reset': if (flow.length && !running) { snap(); flow = []; changed(); render(); toast('Flow geleert. Rückgängig holt ihn zurück.'); btn('undo').focus(); } break;
       case 'hint': hintDialog(); break;
-      case 'solution': snap(); flow = withIds(LEVEL.sol); changed(); render(); dlg.close(); toast('Lösung eingesetzt. Starte jetzt den Testlauf.', 'good'); btn('run').focus(); break;
-      case 'close': dlg.close(); break;
-      case 'spd': SPD = SPD === 1 ? 2 : SPD === 2 ? 4 : 1; t.textContent = SPD + '×'; t.setAttribute('aria-label', `Tempo des Testlaufs: ${SPD}-fach`); break;
+      case 'solution': snap(); flow = withIds(LEVEL.sol); changed(); render(); if (tut) tut.ack = true; dlg.close(); toast('Lösung eingesetzt. Starte den Testlauf, um zu sehen, wie sie funktioniert.', 'good'); btn('run').focus(); break;
+      case 'close': viaLink = t.tagName === 'A'; dlg.close(); break;
+      case 'spd': SPD = SPD === 1 ? 2 : SPD === 2 ? 4 : 1; t.textContent = SPD + '×'; t.setAttribute('aria-label', `Tempo ${SPD}×`); break;
       case 'cb': cbMode = !cbMode; root.classList.toggle('fl-cb', cbMode); t.setAttribute('aria-pressed', cbMode); break;
-      case 'tutnext': if (tut) { tut.ack = true; coachNow(); } break;
-      case 'tutend': endTut(); break;
+      case 'tutnext': if (tut) {
+        tut.ack = true; coachNow();
+        const st = coachStep(), tg = focusable(st && st.t && st.t());
+        (tg && !menu.contains(tg) ? tg : btn('run')).focus({ preventScroll: true });
+      } break;
+      case 'tutend': {
+        const st = tut && coachStep(), tg = focusable(st && st.t && st.t());
+        endTut();
+        const f = tg && tg.isConnected && !menu.contains(tg) ? tg : $('.fl-add');
+        if (f) f.focus({ preventScroll: true });
+      } break;
     }
   });
 
@@ -573,8 +617,18 @@
     ], { duration: RM ? 0 : d / SPD, easing: 'ease-in-out', fill: 'forwards' });
     try { await tok._a.finished; } catch (e) { /* abgebrochen */ }
   }
+  // Sichtbarer Bereich der Seite: oben die Kopfzeile der Webseite, unten Meldung und (beim Testlauf) die Ordner
+  function band() {
+    let bot = innerHeight - 12;
+    for (const e of [vertical && running ? rightEl : null, toastEl]) {
+      if (!e || !e.getClientRects().length) continue;
+      const r = e.getBoundingClientRect();
+      if (r.height && r.bottom > bot - 40 && r.top < bot) bot = Math.min(bot, r.top - 8);
+    }
+    return { top: 76, bot };
+  }
   // Ziel sichtbar halten: in der breiten Ansicht nur das Brett verschieben, in der schmalen sanft die Seite
-  function see(el) {
+  function see(el, center) {
     if (!el) return;
     const r = el.getBoundingClientRect();
     if (!vertical && board.contains(el)) {
@@ -583,39 +637,59 @@
       if (r.top < br.top + mg) board.scrollTop -= br.top + mg - r.top; else if (r.bottom > br.bottom - mg) board.scrollTop += r.bottom - (br.bottom - mg);
       return;
     }
-    if (r.top < 76 || r.bottom > innerHeight - 12) el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: RM ? 'auto' : 'smooth' });
+    if (vertical && running && rightEl.contains(el)) return; // die Ordner kleben beim Testlauf unten am Bildschirm
+    const b = band();
+    if (r.top >= b.top && r.bottom <= b.bot) return;
+    if (vertical && (center || running)) {
+      // mittig ausrichten: so muss beim nächsten Schritt seltener gescrollt werden
+      const y = scrollY + r.top + r.height / 2 - (b.top + b.bot) / 2;
+      scrollTo({ top: Math.max(0, y), behavior: RM ? 'auto' : 'smooth' });
+    } else el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: RM ? 'auto' : 'smooth' });
   }
   const cardEl = id => $(`[data-card="${id}"]`);
   function clearRun() {
     root.querySelectorAll('.fl-card.fl-on,.fl-card.fl-bad,.fl-endn.fl-bad,.fl-folder.fl-bad,.fl-folder.fl-hit,.fl-folder.fl-win').forEach(e => e.classList.remove('fl-on', 'fl-bad', 'fl-hit', 'fl-win'));
     root.querySelectorAll('.fl-drop').forEach(d => { d.innerHTML = ''; });
-    root.querySelectorAll('.fl-fc').forEach((c, i) => { const n = PREVIEW ? PREVIEW.filter(e => e.folder === LEVEL.folders[i]).length : 0; c.textContent = n ? `0/${n}` : ''; });
+    root.querySelectorAll('.fl-fc').forEach((c, i) => { const n = PREVIEW ? PREVIEW.filter(e => e.folder === LEVEL.folders[i]).length : 0; c.innerHTML = fcHTML(0, n); });
     fx.innerHTML = '';
     if (!running) trayRender();
   }
+  // Während des Testlaufs: Knöpfe nur als gesperrt markieren (aria-disabled), damit der Fokus nicht verloren geht
   function busy(b) {
     running = b; root.classList.toggle('fl-running', b);
-    ['run', 'hint', 'reset', 'undo'].forEach(a => { btn(a).disabled = b; });
-    if (!b) { btn('undo').disabled = !hist.length; btn('reset').disabled = !flow.length; }
+    ['run', 'hint', 'reset', 'undo'].forEach(a => { if (b) btn(a).setAttribute('aria-disabled', 'true'); else btn(a).removeAttribute('aria-disabled'); });
+    setInert(board, b);
+    if (b && vertical) root.style.setProperty('--fh', rightEl.offsetHeight + 'px');
+    if (!b) { btn('undo').disabled = !hist.length; btn('reset').disabled = !flow.length; fit(); }
   }
   function countFolder(f) {
     const fc = f.querySelector('.fl-fc'); if (!fc || !PREVIEW) return;
     const n = f.querySelector('.fl-drop').children.length, tot = PREVIEW.filter(e => e.folder === LEVEL.folders[+f.dataset.fi]).length;
-    fc.textContent = `${n}/${tot}`;
+    fc.innerHTML = fcHTML(n, tot);
   }
   async function animateRun(items, ghost) {
     const Rq = runQueue(flow, items, LEVEL); let hops = 0; const used = new Set();
     trayRender(items, ghost);
     for (const e of Rq.entries) {
       const res = e.res; const slot = trayEl.querySelector(`[data-eid="${e.eid}"]`); let startP = null;
-      if (slot) { startP = P(slot.querySelector('.fl-pc')); slot.classList.add('fl-out'); setTimeout(() => { slot.remove(); trayCount(); }, RM ? 0 : 260); }
+      if (slot) {
+        const sr = slot.getBoundingClientRect(), b = band();
+        if (sr.bottom > b.top && sr.top < b.bot) startP = P(slot.querySelector('.fl-pc')); // nur aus dem Korb starten, wenn er zu sehen ist
+        slot.classList.add('fl-out'); setTimeout(() => { slot.remove(); trayCount(); }, RM ? 0 : 260);
+      }
       for (let ti = 0; ti < res.tracks.length; ti++) {
         const tk = res.tracks[ti], fast = ghost;
         const tok = document.createElement('div'); tok.className = 'fl-tok'; tok.innerHTML = chip(tk.item, ghost ? 'fl-ghost' : '', true); fx.append(tok);
         if (ti === 0) {
-          const trig = $('[data-trig]'); see(trig);
-          tok._p = startP || P(trig); tok._el = null; tok.style.transform = `translate(${tok._p.x}px,${tok._p.y}px)`;
-          await hop(tok, trig.querySelector('.fl-tile'), fast ? 200 : 440);
+          const trig = $('[data-trig]'), tt = trig.querySelector('.fl-tile'); see(trig);
+          if (startP) {
+            tok._p = startP; tok._el = null; tok.style.transform = `translate(${tok._p.x}px,${tok._p.y}px)`;
+            await hop(tok, tt, fast ? 200 : 440);
+          } else {
+            tok._el = tt; tok._p = P(tt);
+            tok.animate([{ transform: `translate(${tok._p.x}px,${tok._p.y}px) scale(.3)` }, { transform: `translate(${tok._p.x}px,${tok._p.y}px) scale(1)` }], { duration: RM ? 0 : 220 / SPD, fill: 'forwards' });
+            await wait(RM ? 0 : 200 / SPD);
+          }
         } else {
           const c = cardEl(tk.from); see(c); tok._el = c.querySelector('.fl-tile'); tok._p = P(tok._el);
           tok.animate([{ transform: `translate(${tok._p.x}px,${tok._p.y}px) scale(.3)` }, { transform: `translate(${tok._p.x}px,${tok._p.y}px) scale(1)` }], { duration: RM ? 0 : 220 / SPD, fill: 'forwards' });
@@ -626,8 +700,15 @@
           const D2 = fast ? 170 : hops > 16 ? 150 : 420, W = fast ? 35 : hops > 16 ? 40 : 160;
           const c = cardEl(t.id); see(c); await hop(tok, c.querySelector('.fl-tile'), D2);
           c.classList.add('fl-on'); tok.innerHTML = chip(t.snap, ghost ? 'fl-ghost' : '', true);
-          if (t.br !== undefined) { const l = $(`[data-lane="${t.id}.${t.br ? 'y' : 'n'}"]`); if (l) { l.classList.add('fl-flash'); setTimeout(() => l.classList.remove('fl-flash'), (W + D2) / SPD); } }
+          let lane = null;
+          if (t.br !== undefined) { lane = $(`[data-lane="${t.id}.${t.br ? 'y' : 'n'}"]`); if (lane) { lane.classList.add('fl-flash'); setTimeout(() => lane.classList.remove('fl-flash'), (W + D2) / SPD); } }
           await wait(RM ? 0 : W / SPD); c.classList.remove('fl-on');
+          // Bleibt die gewählte Spur leer, läuft das Item sichtbar durch sie hindurch (nicht quer über die andere Spur)
+          const stp = lane && findStep(t.id);
+          if (stp && stp.t === 'cond') {
+            const k = tk.steps.indexOf(t), nx = tk.steps[k + 1], nxEl = nx ? cardEl(nx.id) : null;
+            if (!(nxEl && lane.contains(nxEl))) { const a = lane.querySelector(':scope > .fl-seq > .fl-j > .fl-add'); if (a) { see(a); await hop(tok, a, D2 * 0.6); } }
+          }
         }
         if (!tk.end) { tok.remove(); break; }
         if (tk.end.kind === 'gone') {
@@ -650,7 +731,11 @@
         const en = $('[data-endn]'); see(en); await hop(tok, en, fast ? 200 : 440); tok.remove(); en.classList.add('fl-bad');
       }
       if (res.err) { const c = cardEl(res.err.id); if (c) c.classList.add('fl-bad'); }
-      if (e.err) { used.forEach(f => f.classList.add('fl-bad')); return { err: e.err, R: Rq }; }
+      if (e.err) {
+        // rot markieren, wo das fehlerhafte Item gelandet ist
+        res.tracks.forEach(x => { if (x.end && x.end.kind === 'file') { const f = folderEl(x.end.folder); if (f) { f.classList.remove('fl-hit'); f.classList.add('fl-bad'); } } });
+        return { err: e.err, R: Rq };
+      }
       used.forEach(f => { f.classList.remove('fl-hit'); void f.offsetWidth; f.classList.add('fl-hit'); });
     }
     if (Rq.err) { root.querySelectorAll('.fl-folder').forEach(f => f.classList.add('fl-bad')); return { err: Rq.err, R: Rq }; }
@@ -670,7 +755,12 @@
     }
     busy(false); win();
   }
-  function failed() { busy(false); if (tut) tut.failed = true; see(toastEl); btn('run').focus({ preventScroll: true }); }
+  function failed() {
+    busy(false); if (tut) tut.failed = true;
+    if (!vertical) see(toastEl);
+    // schmal: Testlauf-Knopf in Sicht holen (die Meldung klebt unten), außer die Anleitung zeigt gleich auf den Fehler
+    btn('run').focus({ preventScroll: !vertical || !!tut });
+  }
 
   // ================= Erfolg =================
   function confetti(n) {
@@ -698,60 +788,98 @@
   function dialog(h) {
     dlg.innerHTML = `<div class="fl-dlgb">${h}</div>`;
     try { if (!dlg.open) dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); }
-    const b = dlg.querySelector('.fl-go:not([hidden])') || dlg.querySelector('button');
+    // den sichtbaren Hauptknopf fokussieren (der Phasen-Schalter der Seite blendet einen davon aus)
+    const b = [...dlg.querySelectorAll('.fl-go')].find(x => x.getClientRects().length) || dlg.querySelector('button');
     if (b) b.focus();
   }
   function win() {
     const n = count(flow), s = n <= LEVEL.par ? 3 : n <= LEVEL.par + 2 ? 2 : 1;
     best = Math.max(best, s); header(); celebrate(s); toast('Level geschafft!', 'good');
     if (tut) endTut();
-    dialog(`${bo(s === 3 ? 'wow' : 'happy', 64)}<h3 id="fl-dlg-t">Level ${LEVEL.nr} geschafft!</h3>${starsRow(s)}<p class="fl-bosay">„${say(s === 3 ? 'perfect' : 'win')}“</p><p>${n} Bausteine · 3 Sterne bei höchstens ${LEVEL.par}.${s < 3 ? ' Geht es kürzer?' : ''}</p><p class="fl-more">In der App warten 70 Rätsel in 6 Welten, mit Schleifen, Zählern, Kopien und mehr.</p><div class="fl-btns"><button type="button" class="fl-btn" data-act="close">Weiter tüfteln</button><a class="fl-btn fl-go if-test" href="#tester" data-act="close">Tester werden</a><a class="fl-btn fl-go if-live" href="${PLAY_URL}" data-act="close">Bei Google Play laden</a></div>`);
+    dialog(`${bo(s === 3 ? 'wow' : 'happy', 64)}<h3 id="fl-dlg-t">Level ${LEVEL.nr} geschafft!</h3>${starsRow(s)}<p class="fl-bosay">„${say(s === 3 ? 'perfect' : 'win')}“</p><p>${n}&nbsp;Bausteine · 3&nbsp;Sterne bei höchstens&nbsp;${LEVEL.par}.${s < 3 ? ' Geht es kürzer?' : ''}</p><p class="fl-more">In der App warten 70 Rätsel in 6 Welten, mit Schleifen, Zählern, Kopien und mehr.</p><div class="fl-btns"><button type="button" class="fl-btn" data-act="close">Weiter tüfteln</button><a class="fl-btn fl-go if-test" href="#tester" data-act="close">Tester werden</a><a class="fl-btn fl-go if-live" href="${PLAY_URL}" data-act="close">Bei Google Play laden</a></div>`);
   }
   function hintDialog() {
     if (running) return; closeMenu();
     dialog(`${bo('happy', 56)}<h3 id="fl-dlg-t">Tipp</h3><p>${LEVEL.hint}</p><div class="fl-btns"><button type="button" class="fl-btn" data-act="solution">Lösung einsetzen</button><button type="button" class="fl-btn fl-go" data-act="close">Selbst probieren</button></div>`);
   }
-  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); }); // Klick auf den Hintergrund schließt
+  // Klick auf den Hintergrund schließt (nur wenn er dort auch begonnen hat, nicht beim Markieren von Text)
+  let downOnDlg = false, viaLink = false;
+  dlg.addEventListener('pointerdown', e => { downOnDlg = e.target === dlg; });
+  dlg.addEventListener('click', e => { if (e.target === dlg && downOnDlg) dlg.close(); });
+  // Nach dem Schließen im Spiel weitermachen, außer ein Link führt woandershin
+  dlg.addEventListener('close', () => {
+    const a = document.activeElement;
+    if (!viaLink && (!a || a === document.body || !root.contains(a))) btn('run').focus({ preventScroll: true });
+    viaLink = false;
+  });
 
   // ================= Anleitung (nach dem Tutorial der App) =================
   const q = s => root.querySelector(s);
   const condRoot = () => flow.find(s => s.t === 'cond');
-  const yesFiles = () => { const c = condRoot(); return c ? c.yes.filter(s => s.t === 'file') : []; };
   const fileAfter = () => { const i = flow.findIndex(s => s.t === 'cond'); return i < 0 ? null : flow.slice(i + 1).find(s => s.t === 'file'); };
   const TOTAL = 9;
-  // Der Schritt ergibt sich aus dem aktuellen Flow. So findet die Anleitung auch nach Umwegen wieder zurück.
-  function coachStep() {
-    if (running) return null; // Während des Testlaufs steht der Hinweis unten im Brett
-    if (tut.failed) return { n: TOTAL, key: 'failed', t: () => toastEl, txt: 'Fast! Die Meldung sagt dir, welches Item falsch gelandet ist. Pass den Flow an und starte den Testlauf noch einmal.' };
+  const EXP = { prop: 'color', op: '=', val: R };
+  // Die Spiellogik entscheidet, ob der Flow schon passt. Wenn nicht: Ist ein Baustein zu viel?
+  const solves = fl => !runQueue(fl, LEVEL.input, LEVEL).err && !runQueue(fl, LEVEL.hidden, LEVEL).err;
+  let ana = { v: -1 };
+  function analyse() {
+    if (ana.v === ver) return ana;
+    ana = { v: ver, solved: solves(flow), stray: null };
+    if (!ana.solved) {
+      const ids = [], walk = a => a.forEach(s => { ids.push(s.id); kids(s).forEach(walk); });
+      walk(flow);
+      for (const id of ids) {
+        const fl = JSON.parse(JSON.stringify(flow)), h = findHome(id, fl);
+        h.list.splice(h.i, 1);
+        if (solves(fl)) { ana.stray = id; break; }
+      }
+    }
+    return ana;
+  }
+  // Der nächste Bauschritt ergibt sich aus dem aktuellen Flow. So findet die Anleitung auch nach Umwegen zurück.
+  function buildStep() {
     const c = condRoot();
     if (!c) {
       if (pending && pending.k === 'root') return { n: 2, key: 'pickcond', t: () => q('.fl-menu.fl-show [data-pick="cond"]'), txt: 'Wähle „Bedingung“. Sie prüft jedes Item und schickt es in die Ja- oder die Nein-Spur.' };
       return { n: 1, key: 'addcond', t: () => q('.fl-add[data-add="root"][data-i="0"]'), txt: 'Tippe auf das + auf der Leitung, um einen Schritt einzufügen.' };
     }
-    if (!(c.prop === 'color' && c.op === '=' && c.val === R)) {
-      return { n: 3, key: 'fixcond', t: () => q(`[data-card="${c.id}"] .fl-cs`), txt: 'Die Bedingung soll „Farbe = rot“ prüfen. Tippe auf die Felder und stell sie wieder so ein.' };
+    const pickOn = id => picking && picking.id === id && menuOpen();
+    if (!(c.prop === EXP.prop && c.op === EXP.op && c.val === EXP.val)) {
+      return { n: 3, key: 'fixcond', t: () => pickOn(c.id) ? q(`.fl-menu [data-pv="${EXP[picking.f]}"]`) : q(`[data-card="${c.id}"] .fl-cs`), txt: 'Die Bedingung soll „Farbe = rot“ prüfen. Tippe auf die Felder und stell sie wieder so ein.' };
     }
     if (!tut.ack) return { n: 3, key: 'explain', t: () => q(`[data-card="${c.id}"] .fl-cs`), btn: 'Verstanden', txt: 'Die Bedingung prüft schon „Farbe = rot“. Jedes Feld lässt sich antippen und ändern, hier passt es aber schon.' };
-    const yf = yesFiles();
+    const yf = c.yes.filter(s => s.t === 'file'), nf = c.no.filter(s => s.t === 'file');
     if (!yf.length) {
       if (pending && pending.k === c.id + '.yes') return { n: 5, key: 'pickyes', t: () => q('.fl-menu.fl-show [data-pick="file"]'), txt: 'Wähle „Ablegen“. Der Ordner steht schon auf „Dringend“.' };
       return { n: 4, key: 'addyes', t: () => q(`[data-lane="${c.id}.y"] .fl-add`), txt: 'Tippe auf das + in der grünen Ja-Spur.' };
     }
-    if (yf[0].val !== 'Dringend') return { n: 5, key: 'fixyes', t: () => picking && menuOpen() ? q('.fl-menu [data-pv="Dringend"]') : q(`[data-card="${yf[0].id}"] .fl-pill`), txt: 'In der Ja-Spur sollen die roten Mails nach „Dringend“. Tippe auf den Ordner und wähle „Dringend“.' };
-    const f = fileAfter();
-    const ci = flow.indexOf(c);
+    if (yf[0].val !== 'Dringend') return { n: 5, key: 'fixyes', t: () => pickOn(yf[0].id) ? q('.fl-menu [data-pv="Dringend"]') : q(`[data-card="${yf[0].id}"] .fl-pill`), txt: 'In der Ja-Spur sollen die roten Mails nach „Dringend“. Tippe auf den Ordner und wähle „Dringend“.' };
+    const bad = nf.find(s => s.val !== 'Archiv');
+    if (bad) return { n: 8, key: 'fixno', t: () => pickOn(bad.id) ? q('.fl-menu [data-pv="Archiv"]') : q(`[data-card="${bad.id}"] .fl-pill`), txt: 'In der Nein-Spur landen alle Mails, die nicht rot sind. Sie gehören ins „Archiv“: Tippe auf den Ordner und wähle „Archiv“.' };
+    const f = fileAfter(), ci = flow.indexOf(c);
+    if (nf.length) return null;
     if (!f) {
+      if (pending && pending.k === c.id + '.no') return { n: 7, key: 'pickno', t: () => q('.fl-menu.fl-show [data-pick="file"]'), txt: 'Das geht auch: Wähle „Ablegen“. In der Nein-Spur landen alle Mails, die nicht rot sind.' };
       if (pending && pending.k === 'root' && pending.i > ci) return { n: 7, key: 'pickafter', t: () => q('.fl-menu.fl-show [data-pick="file"]'), txt: 'Wähle wieder „Ablegen“.' };
       return { n: 6, key: 'addafter', t: () => q(`.fl-add[data-add="root"][data-i="${ci + 1}"]`), txt: 'Jetzt noch alle anderen Mails. Hinter der Gabelung laufen beide Spuren wieder zusammen: Tippe dort auf das +.' };
     }
-    if (f.val !== 'Archiv') return { n: 8, key: 'archiv' + (picking ? 'p' : ''), t: () => picking && menuOpen() ? q('.fl-menu [data-pv="Archiv"]') : q(`[data-card="${f.id}"] .fl-pill`), txt: 'Tippe auf den Ordner und wähle „Archiv“.' };
-    return { n: 9, key: 'run', t: () => btn('run'), txt: 'Fertig gebaut! Starte jetzt den Testlauf.' };
+    if (f.val !== 'Archiv') return { n: 8, key: 'archiv', t: () => pickOn(f.id) ? q('.fl-menu [data-pv="Archiv"]') : q(`[data-card="${f.id}"] .fl-pill`), txt: 'Tippe auf den Ordner und wähle „Archiv“.' };
+    return null;
   }
-  let raf = 0, last = '';
-  function startTut() { tut = { ack: false, failed: false, key: '' }; root.classList.add('fl-tut'); loop(); }
+  function coachStep() {
+    if (running) return null; // Während des Testlaufs steht der Hinweis in der Meldung
+    const A = analyse();
+    if (A.solved) return { n: TOTAL, key: 'run', t: () => btn('run'), txt: 'Fertig gebaut! Starte jetzt den Testlauf.' };
+    const s = buildStep();
+    if (s) { if (tut.failed) { s.key += '!'; s.txt = 'Noch nicht fertig: ' + s.txt; } return s; }
+    if (A.stray) return { n: 8, key: 'stray' + A.stray, t: () => cardEl(A.stray), txt: 'Fast! Dieser Baustein ist zu viel. Lösch ihn mit dem ×, dann passt alles.' };
+    return { n: 8, key: 'check' + (tut.failed ? '!' : ''), t: () => btn('run'), txt: tut.failed ? 'Die Meldung sagt dir, welches Item falsch gelandet ist. Pass den Flow an und starte den Testlauf noch einmal.' : 'Hier passt noch etwas nicht. Starte den Testlauf: Die Meldung zeigt dir, welches Item falsch landet.' };
+  }
+  let raf = 0, last = '', lastTxt = '';
+  function startTut() { tut = { ack: false, failed: false, key: '', reveal: false }; root.classList.add('fl-tut'); loop(); }
   function endTut() {
     tut = null; cancelAnimationFrame(raf); raf = 0; root.classList.remove('fl-tut');
-    spot.style.display = 'none'; bub.style.display = 'none'; bub.innerHTML = ''; last = '';
+    spot.style.display = 'none'; bub.style.display = 'none'; bub.innerHTML = ''; last = ''; lastTxt = '';
     root.querySelectorAll('.fl-pulse').forEach(b => b.classList.remove('fl-pulse'));
   }
   function loop() { cancelAnimationFrame(raf); if (!tut || !visible) { raf = 0; return; } coachNow(); raf = requestAnimationFrame(loop); }
@@ -762,25 +890,37 @@
       if (last !== 'off') { last = 'off'; tut.key = ''; spot.style.cssText = 'display:none'; bub.style.cssText = 'display:none'; root.querySelectorAll('.fl-pulse').forEach(b => b.classList.remove('fl-pulse')); }
       return;
     }
-    const el = s.t ? s.t() : null;
+    const el = s.t ? s.t() : null, inMenu = !!(el && menu.contains(el));
+    let focusNext = false;
     if (tut.key !== s.key) {
-      tut.key = s.key;
+      tut.key = s.key; tut.reveal = false;
       bub.innerHTML = `<div class="fl-bs">Anleitung · Schritt ${s.n} von ${TOTAL}</div><p>${s.txt}</p><div class="fl-bb"><button type="button" class="fl-skip" data-act="tutend">Anleitung beenden</button>${s.btn ? `<button type="button" class="fl-nx" data-act="tutnext">${s.btn}</button>` : ''}</div>`;
-      root.querySelectorAll('.fl-pulse').forEach(b => b.classList.remove('fl-pulse'));
-      if (el && el.classList.contains('fl-add')) el.classList.add('fl-pulse');
-      if (el && !menu.contains(el)) see(el);
-    }
-    const hide = dlg.open;
+      if (s.txt !== lastTxt) { lastTxt = s.txt; announce(srTut, `Anleitung, Schritt ${s.n} von ${TOTAL}: ${s.txt}`); }
+      if (el && !inMenu) see(el, true);
+      // „Verstanden“ gleich erreichbar machen, wenn gerade im Spiel gearbeitet wird
+      focusNext = !!s.btn && !menuOpen() && root.contains(document.activeElement);
+    } else if (tut.reveal) { tut.reveal = false; if (el && !inMenu) see(el, true); }
+    // Das Ziel-Plus pulsiert (auch nachdem der Flow neu gezeichnet wurde)
+    const pulse = el && el.classList.contains('fl-add') ? el : null;
+    root.querySelectorAll('.fl-pulse').forEach(b => { if (b !== pulse) b.classList.remove('fl-pulse'); });
+    if (pulse && !pulse.classList.contains('fl-pulse')) pulse.classList.add('fl-pulse');
+    // Offene Menüs bleiben frei bedienbar, solange die Anleitung nicht auf einen ihrer Einträge zeigt
+    const hide = dlg.open || (menuOpen() && !inMenu);
     const rr = root.getBoundingClientRect();
     let st, bs;
     if (el && !hide && el.getClientRects().length) {
       const r = el.getBoundingClientRect(), pad = 6;
       st = `display:block;left:${r.left - rr.left - pad}px;top:${r.top - rr.top - pad}px;width:${r.width + pad * 2}px;height:${r.height + pad * 2}px`;
+      const A = inMenu ? menu.getBoundingClientRect() : r; // bei Menüeinträgen steht die Blase neben dem Menü
       const bw = bub.offsetWidth, bh = bub.offsetHeight;
-      let x = Math.min(Math.max(8, r.left - rr.left + r.width / 2 - bw / 2), rr.width - bw - 8), y = r.bottom - rr.top + 14;
-      if (y + bh > rr.height - 8 || (r.bottom + 14 + bh > innerHeight - 8 && r.top - bh - 14 > 70)) {
-        y = r.top - rr.top - bh - 14;
-        if (y < 8) { y = Math.max(8, Math.min(rr.height - bh - 8, r.top - rr.top + r.height / 2 - bh / 2)); x = r.right - rr.left + 14 + bw < rr.width ? r.right - rr.left + 14 : Math.max(8, r.left - rr.left - bw - 14); }
+      let x = Math.min(Math.max(8, A.left - rr.left + A.width / 2 - bw / 2), rr.width - bw - 8), y = A.bottom - rr.top + 14;
+      if (y + bh > rr.height - 8 || (A.bottom + 14 + bh > innerHeight - 8 && A.top - bh - 14 > 70)) {
+        y = A.top - rr.top - bh - 14;
+        if (y < 8 || A.top - bh - 14 < 70) {
+          const sx = A.right - rr.left + 14 + bw < rr.width ? A.right - rr.left + 14 : A.left - rr.left - bw - 14;
+          if (sx >= 8) { x = sx; y = Math.max(8, Math.min(rr.height - bh - 8, A.top - rr.top + A.height / 2 - bh / 2)); }
+          else if (y < 8) y = A.bottom - rr.top + 14;
+        }
       }
       bs = `left:${x}px;top:${y}px`;
     } else {
@@ -790,13 +930,19 @@
     }
     const sig = st + '|' + bs + '|' + hide;
     if (sig !== last) { last = sig; spot.style.cssText = st; bub.style.cssText = bs + (hide ? ';display:none' : ';display:block'); }
+    if (focusNext && !hide) { const nx = bub.querySelector('.fl-nx'); if (nx) nx.focus({ preventScroll: true }); }
   }
 
   // ================= Sichtbarkeit und Größe =================
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver(es => { visible = es[es.length - 1].isIntersecting; if (visible && tut && !raf) loop(); }).observe(root);
+    new IntersectionObserver(es => {
+      visible = es[es.length - 1].isIntersecting; root.classList.toggle('fl-off', !visible);
+      if (visible && tut && !raf) loop();
+    }).observe(root);
   }
-  if ('ResizeObserver' in window) new ResizeObserver(() => setMode()).observe(root);
+  // Nur auf Breitenänderungen reagieren und erst im nächsten Bild umschalten (sonst meldet der Browser eine Schleife)
+  let lastW = -1;
+  if ('ResizeObserver' in window) new ResizeObserver(es => { const w = Math.round(es[0].contentRect.width); if (w !== lastW) { lastW = w; requestAnimationFrame(setMode); } }).observe(root);
   else addEventListener('resize', setMode);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!running) fit(); });
 
