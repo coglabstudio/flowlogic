@@ -370,8 +370,9 @@ footer.site .bar {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 24px;
 }
 .studio { display: flex; align-items: center; gap: 12px; }
-.studio svg { width: 40px; height: 40px; flex: none; }
+.studio img, .studio svg { width: 40px; height: 40px; flex: none; }
 .studio b { display: block; color: var(--ink); font-weight: 600; font-size: 15px; }
+.studio b a { display: inline-block; } /* Studio-Name bricht nur um, wenn er allein nicht in die Zeile passt */
 .studio span { display: block; }
 .footlinks { display: flex; flex-wrap: wrap; gap: 4px 6px; }
 .footlinks a { color: var(--soft); text-decoration: none; padding: 6px 10px; border-radius: 9px; }
@@ -423,4 +424,5 @@ body.doc .summary p { margin: 0; }
   body.doc .summary { background: none; border: 1px solid #999; color: #000; }
   a { color: #000; }
   footer.site { background: none; color: #333; border-top: 1px solid #999; }
+  .studio b { color: #000; }
 }
