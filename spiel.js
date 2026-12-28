@@ -801,7 +801,7 @@
     const n = count(flow), s = n <= LEVEL.par ? 3 : n <= LEVEL.par + 2 ? 2 : 1;
     best = Math.max(best, s); header(); celebrate(s); toast('Level geschafft!', 'good', true); // der Dialog sagt es schon
     if (tut) endTut();
-    dialog(`${bo(s === 3 ? 'wow' : 'happy', 64)}<h3 id="fl-dlg-t">Level ${LEVEL.nr} geschafft!</h3>${starsRow(s)}<p class="fl-bosay">„${say(s === 3 ? 'perfect' : 'win')}“</p><p>${n}&nbsp;Bausteine · 3&nbsp;Sterne bei höchstens&nbsp;${LEVEL.par}.${s < 3 ? ' Geht es kürzer?' : ''}</p><p class="fl-more">In der App warten 70 Rätsel in 6 Welten, mit Schleifen, Zählern, Kopien und mehr.</p><div class="fl-btns"><button type="button" class="fl-btn" data-act="close">Weiter tüfteln</button><a class="fl-btn fl-go if-test" href="#tester" data-act="close">Tester werden</a><a class="fl-btn fl-go if-live" href="${PLAY_URL}" data-act="close">Bei Google Play laden</a></div>`);
+    dialog(`${bo(s === 3 ? 'wow' : 'happy', 64)}<h3 id="fl-dlg-t">Level ${LEVEL.nr} geschafft!</h3>${starsRow(s)}<p class="fl-bosay">„${say(s === 3 ? 'perfect' : 'win')}“</p><p>${n}&nbsp;Bausteine · 3&nbsp;Sterne bei höchstens&nbsp;${LEVEL.par}.${s < 3 ? ' Geht es kürzer?' : ''}</p><p class="fl-more">In der App warten 131 Rätsel in 11 Welten, mit Schleifen, Zählern, Kopien und mehr.</p><div class="fl-btns"><button type="button" class="fl-btn" data-act="close">Weiter tüfteln</button><a class="fl-btn fl-go if-test" href="#tester" data-act="close">Tester werden</a><a class="fl-btn fl-go if-live" href="${PLAY_URL}" data-act="close">Bei Google Play laden</a></div>`);
   }
   function hintDialog() {
     if (running) return; closeMenu();
