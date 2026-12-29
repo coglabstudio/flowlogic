@@ -23,13 +23,13 @@
 <link rel="preload" href="fonts/sora-0.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="spiel.css">
-<script src="spiel.js" defer onerror="var e=document.getElementById('probelevel');if(e)e.hidden=true"></script>
+<script src="spiel.js" defer onerror="document.documentElement.classList.add('ohne-spiel')"></script>
 <noscript><style>.spiel, a[href="#probelevel"] { display: none; }</style></noscript>
 </head>
 <!--
   Phase der Seite:
-  data-phase="test"  bis zum Store-Start: Knopf „Tester werden“, Hinweis „Bald bei Google Play“, Tester-Abschnitt
-  data-phase="live"  ab dem Store-Start: Knopf „Bei Google Play laden“, Tester-Abschnitt ausgeblendet
+  data-phase="test"  bis zum Store-Start: Hauptknopf „Level 1 spielen“, Hinweis „Bald bei Google Play“
+  data-phase="live"  ab dem Store-Start: Hauptknopf „Bei Google Play laden“, „Level 1 spielen“ daneben
 -->
 <body data-phase="test">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -46,7 +46,6 @@
     <symbol id="i-home" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/></g></symbol>
     <symbol id="i-palette" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.6-.9 1.6-1.6 0-1.2-1-1.5-1-2.6 0-1 .8-1.6 1.9-1.6h2.1A4.4 4.4 0 0 0 21 10.8C21 6.5 17 3 12 3z"/></g><circle cx="7.5" cy="11" r="1.4" fill="currentColor"/><circle cx="10.5" cy="7.2" r="1.4" fill="currentColor"/><circle cx="15" cy="7.4" r="1.4" fill="currentColor"/></symbol>
     <symbol id="i-pencil" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="m14.5 7.5 3 3"/></g></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.8 2.8 5.7 6.3.9-4.6 4.4 1.1 6.3L12 17.1l-5.6 3 1.1-6.3L2.9 9.4l6.3-.9z" fill="currentColor"/></symbol>
     <symbol id="i-download" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></g></symbol>
     <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6l2 2.2h7.4A2.5 2.5 0 0 1 21 9.7v7.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
@@ -64,7 +63,7 @@
     </a>
     <nav class="site" aria-label="Hauptmenü">
       <a class="nav-home" href="index.html" aria-current="page">Start</a>
-      <a class="nav-cta if-test" href="#tester">Tester werden</a>
+      <a class="nav-cta if-test" href="#probelevel">Level 1 spielen</a>
       <a class="nav-cta if-live" href="https://play.google.com/store/apps/details?id=de.projectpoppygames.flowlogic">Zu Google Play</a>
     </nav>
   </div>
@@ -82,15 +81,15 @@
         <p class="tagline reveal r2">Das Logik-Puzzle mit&nbsp;Workflows</p>
         <p class="lead reveal r3">Im Büro von Roboter Flo stapelt sich die Post. Bau aus fertigen Bausteinen einen Ablauf, der sie von allein sortiert. Programmieren musst du dafür nicht können.</p>
         <div class="cta-row reveal r4">
-          <a class="btn go if-test" href="#tester"><svg aria-hidden="true"><use href="#i-pencil"/></svg>Tester werden</a>
+          <a class="btn go if-test" href="#probelevel"><svg aria-hidden="true"><use href="#i-play"/></svg>Level 1 spielen</a>
           <a class="btn go if-live" href="https://play.google.com/store/apps/details?id=de.projectpoppygames.flowlogic"><svg aria-hidden="true"><use href="#i-download"/></svg>Bei Google Play laden</a>
-          <a class="btn ghost" href="#probelevel"><svg aria-hidden="true"><use href="#i-play"/></svg>Level 1 gleich spielen</a>
+          <a class="btn ghost if-live" href="#probelevel"><svg aria-hidden="true"><use href="#i-play"/></svg>Level 1 spielen</a>
         </div>
         <ul class="facts reveal r4">
+          <li class="if-test">Bald bei Google Play</li>
           <li>Kostenlos für Android</li>
           <li>Auf Deutsch</li>
           <li>Mit Werbung und optionalen Käufen</li>
-          <li class="if-test">Bald bei Google Play</li>
         </ul>
       </div>
 
@@ -155,35 +154,7 @@
     </div>
   </section>
 
-  <section class="section if-test" id="tester" aria-labelledby="tester-titel">
-    <div class="wrap">
-      <div class="callout">
-        <svg class="flo" viewBox="0 0 64 74" aria-hidden="true"><use href="#flo"/></svg>
-        <div>
-          <span class="tag">Geschlossener Test</span>
-          <h2 id="tester-titel">Spiel FlowLogic vor dem Start</h2>
-          <p>Google gibt eine neue App erst frei, wenn mindestens 12&nbsp;Tester 14&nbsp;Tage lang dabei sind. Hilf mit, dass FlowLogic erscheinen kann, und spiel es schon vorher.</p>
-          <ul class="checks">
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Android-Handy</li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg>14 Tage installiert lassen</li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Kostenlos</li>
-          </ul>
-          <div class="cta-row">
-            <a class="btn go" href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAMAANCKvOVURUI3VVFSSzA4U01UQk9PWkVQRE9CTVNBQi4u" rel="noopener"><svg aria-hidden="true"><use href="#i-pencil"/></svg>Zur Anmeldung</a>
-          </div>
-          <h3 class="steps-title">So läuft es ab</h3>
-          <ol class="steps">
-            <li>Formular ausfüllen: dein Name und die E-Mail-Adresse deines Google-Play-Kontos. Die Adresse wird gebraucht, um dich für den Test freizuschalten.</li>
-            <li>Du bekommst eine Mail mit drei kurzen Schritten: Gruppe beitreten, Teilnahme bestätigen, App installieren.</li>
-            <li>Lass die App 14&nbsp;Tage installiert und öffne sie ab und zu. Aussteigen kannst du jederzeit.</li>
-          </ol>
-          <p class="fine">Das Formular läuft über Microsoft Forms. Was beim Test mit deinen Daten passiert, steht in der <a href="datenschutz.html#test">Datenschutzerklärung</a>. Fragen? <a href="mailto:projectpoppygames@gmail.com">projectpoppygames@gmail.com</a></p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section dots" id="features" aria-labelledby="features-titel">
+  <section class="section" id="features" aria-labelledby="features-titel">
     <div class="wrap">
       <div class="section-head">
         <span class="tag trig">Das steckt drin</span>
@@ -244,7 +215,7 @@
         </details>
         <details class="if-test">
           <summary>Wann erscheint FlowLogic?</summary>
-          <div class="answer"><p>Vor dem Start läuft ein geschlossener Test bei Google Play. Sobald Google die App danach freigibt, erscheint FlowLogic für alle. Neuigkeiten gibt es bei Project Poppy Games auf <a href="https://www.youtube.com/@ProjectPoppyGames" rel="noopener">YouTube</a> und <a href="https://www.instagram.com/projectpoppygames/" rel="noopener">Instagram</a>.</p></div>
+          <div class="answer"><p>Bald, und zwar kostenlos bei Google Play. Neuigkeiten gibt es bei Project Poppy Games auf <a href="https://www.youtube.com/@ProjectPoppyGames" rel="noopener">YouTube</a> und <a href="https://www.instagram.com/projectpoppygames/" rel="noopener">Instagram</a>.</p></div>
         </details>
         <details>
           <summary>Wer steckt hinter FlowLogic?</summary>
@@ -258,10 +229,10 @@
     <div class="wrap">
       <svg class="flo" viewBox="0 0 64 74" aria-hidden="true"><use href="#flo"/></svg>
       <h2 id="final-titel">Bereit zum Knobeln?</h2>
-      <p class="if-test">FlowLogic erscheint bald bei Google Play. Bis dahin kannst du als Tester dabei sein.</p>
+      <p class="if-test">FlowLogic erscheint bald kostenlos bei Google Play.</p>
       <p class="if-live">FlowLogic gibt es kostenlos bei Google Play.</p>
       <div class="cta-row">
-        <a class="btn go if-test" href="#tester"><svg aria-hidden="true"><use href="#i-pencil"/></svg>Tester werden</a>
+        <a class="btn go if-test" href="#probelevel"><svg aria-hidden="true"><use href="#i-play"/></svg>Level 1 spielen</a>
         <a class="btn go if-live" href="https://play.google.com/store/apps/details?id=de.projectpoppygames.flowlogic"><svg aria-hidden="true"><use href="#i-download"/></svg>Bei Google Play laden</a>
       </div>
     </div>
